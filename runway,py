@@ -1,0 +1,7 @@
+
+#Tempate/placeholder
+class Runway:
+    def __init__(self,number,mode,status):
+        self.number = number
+        self.mode=mode #[Landing, Take-Off, Mixed Mode],
+        self.status = status #[Available, Runway Inspection, Snow Clearance, Equipment Failure].
