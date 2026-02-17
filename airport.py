@@ -1,5 +1,4 @@
-
-#placeholder
+import runway as r
 class Airport:
     def __init__(self, inboundRate, outboundRate, numRunways):
         self.inboundFlowRate = inboundRate
@@ -9,7 +8,10 @@ class Airport:
         self.takeOffQueue
 
     def createRunways(self, numRunways):
-        print("make runway list")
+        runways = []
+        for i in range(numRunways): #Need to change this object creation 
+            runways.append(r.Runway(i, 2500, "09", r.RunwayMode.MIXED_MODE,r.RunwayStatus.AVAILABLE))
+        return runways
     
     def addFlight(self, f):
         print("add flight")
