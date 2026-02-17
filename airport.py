@@ -13,6 +13,11 @@ class Airport:
             runways.append(r.Runway(i, 2500, "09", r.RunwayMode.MIXED_MODE,r.RunwayStatus.AVAILABLE))
         return runways
     
+    # def change_runway_setting(runway number, mode)
+    
+
+
+    
     def addFlight(self, f):
         print("add flight")
     
