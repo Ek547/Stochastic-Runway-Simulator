@@ -1,3 +1,7 @@
+
+#placeholder
+import backend
+import flight
 import runway as r
 class Airport:
     def __init__(self, inboundRate, outboundRate, numRunways):
@@ -6,6 +10,8 @@ class Airport:
         self.runways = self.createRunways(numRunways)
         self.holdingPattern 
         self.takeOffQueue
+        self.landing_size = 0
+        self.take_off_size = 0
 
     def createRunways(self, numRunways):
         runways = []
@@ -32,3 +38,22 @@ class Airport:
 
     def processDepartures(self):
         print("Departures processing")
+        
+        
+    def add_to_landing(self,flight):
+        if self.landing_queue == None:
+            landing_queue = backend.holding_object(flight,flight.actual_time)
+            self.landing_size =1
+            return True
+        else:
+            temp = landing_queue
+            while temp.next != None:
+                if temp.flight.status >= flight.status:
+                    temp  = temp.next
+                else:
+                    pass#insert into queue here
+                    self.landing_size+=1
+                    return False
+            temp.next = backend.holding_object(flight,flight.actualtime)
+            self.landing_size+=1
+            return True

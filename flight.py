@@ -11,6 +11,7 @@ class Flight:
         self.scheduled_time = scheduled_time
         self.flight_type = flight_type # 'Arrival' or 'Departure'
         self.fuel_litres = random.uniform(20, 60)
+        self.actual_time = None#Normal distribution generaton here,guneet
         self.status = EmergencyStatus.NONE
 
     def __repr__(self):
