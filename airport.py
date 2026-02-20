@@ -28,7 +28,14 @@ class Airport:
         print("add flight")
     
     def tick(self):
-        print("tick")
+        self.processArrivals()
+        self.processDepartures()
+        for plane in list(self.holdingPattern): 
+            plane.consumeFuel()
+            if plane.fuelLevel < 10:
+                self.holdingPattern.remove(plane)
+                plane.divert()
+                self.landing_size -= 1
     
     def generateReport(self):
         print("Report")
