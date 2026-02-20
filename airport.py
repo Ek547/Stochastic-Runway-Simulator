@@ -33,13 +33,13 @@ class Airport:
         #process holding patterns
         for plane in list(self.holdingPattern): 
             plane.consumeFuel()
-            if plane.fuelLevel < 10:
+            if plane.fuel_litres < 10:
                 self.holdingPattern.remove(plane)
                 plane.divert()
                 self.landing_size -= 1
         #process take-ooff queue
         for plane in list(self.takeOffQueue):
-            expected_wait = plane.getExpectedWaitTime()
+            expected_wait = plane.getWaitTime()
             # Cancel if the flight is delayed more than 60 minutes 
             if expected_wait > 60:
                 self.takeOffQueue.remove(plane)
@@ -50,7 +50,7 @@ class Airport:
             if runway.isAvailable():
                 
                 # if mixed runway mode
-                if runway.currentMode == r.RunwayMode.MIXED_MODE:
+                if runway.mode == r.RunwayMode.MIXED_MODE:
                     land_score = self.calculateLandingScore()
                     take_off_score = self.calculateTakeOffScore()
                     
@@ -64,14 +64,14 @@ class Airport:
                         self.take_off_size -= 1
                         
                 # landing only runway mode
-                elif runway.currentMode == r.RunwayMode.LANDING_ONLY:
+                elif runway.mode == r.RunwayMode.LANDING_ONLY:
                     if len(self.holdingPattern) > 0:
                         priority_flight = self.holdingPattern.pop(0)
                         runway.assignFlight(priority_flight)
                         self.landing_size -= 1
                         
                 # take-off only runway mode
-                elif runway.currentMode == r.RunwayMode.TAKE_OFF_ONLY:
+                elif runway.mode == r.RunwayMode.TAKE_OFF_ONLY:
                     if len(self.takeOffQueue) > 0:
                         next_departure = self.takeOffQueue.pop(0)
                         runway.assignFlight(next_departure)
