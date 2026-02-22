@@ -1,10 +1,12 @@
 
 #placeholder
+from enums import *
 import backend
 import flight
 import runway as r
+
 class Airport:
-    def __init__(self, inboundRate, outboundRate, numRunways):
+    def __init__(self, inboundRate: int, outboundRate: int, numRunways: int):
         self.inboundFlowRate = inboundRate
         self.outboundFlowRate = outboundRate
         self.runways = self.createRunways(numRunways)
@@ -13,10 +15,10 @@ class Airport:
         self.landing_size = 0
         self.take_off_size = 0
 
-    def createRunways(self, numRunways):
+    def createRunways(self, numRunways: int):
         runways = []
         for i in range(numRunways): #Need to change this object creation 
-            runways.append(r.Runway(i, 2500, "09", r.RunwayMode.MIXED_MODE,r.RunwayStatus.AVAILABLE))
+            runways.append(r.Runway(i, 2500, "09", RunwayMode.MIXED_MODE, RunwayStatus.AVAILABLE))
         return runways
     
     # def change_runway_setting(runway number, mode)
@@ -50,7 +52,7 @@ class Airport:
             if runway.isAvailable():
                 
                 # if mixed runway mode
-                if runway.mode == r.RunwayMode.MIXED_MODE:
+                if runway.mode == RunwayMode.MIXED_MODE:
                     land_score = self.calculateLandingScore()
                     take_off_score = self.calculateTakeOffScore()
                     
@@ -64,14 +66,14 @@ class Airport:
                         self.take_off_size -= 1
                         
                 # landing only runway mode
-                elif runway.mode == r.RunwayMode.LANDING_ONLY:
+                elif runway.mode == RunwayMode.LANDING_ONLY:
                     if len(self.holdingPattern) > 0:
                         priority_flight = self.holdingPattern.pop(0)
                         runway.assignFlight(priority_flight)
                         self.landing_size -= 1
                         
                 # take-off only runway mode
-                elif runway.mode == r.RunwayMode.TAKE_OFF_ONLY:
+                elif runway.mode == RunwayMode.TAKE_OFF_ONLY:
                     if len(self.takeOffQueue) > 0:
                         next_departure = self.takeOffQueue.pop(0)
                         runway.assignFlight(next_departure)
@@ -87,7 +89,7 @@ class Airport:
         print("Departures processing")
         
         
-    def add_to_landing(self,flight):
+    def add_to_landing(self, flight):
         if self.landing_queue == None:
             landing_queue = backend.holding_object(flight,flight.actual_time)
             self.landing_size =1
