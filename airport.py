@@ -10,8 +10,8 @@ class Airport:
         self.inboundFlowRate = inboundRate
         self.outboundFlowRate = outboundRate
         self.runways = self.createRunways(numRunways)
-        self.holdingPattern 
-        self.takeOffQueue
+        self.holdingPattern = None
+        self.takeOffQueue =None
         self.landing_size = 0
         self.take_off_size = 0
 
@@ -106,3 +106,7 @@ class Airport:
             temp.next = backend.holding_object(flight,flight.actualtime)
             self.landing_size+=1
             return True
+    
+    def land(self):
+        if self.holdingPattern == None:
+            return False
