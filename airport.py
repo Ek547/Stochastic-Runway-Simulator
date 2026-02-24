@@ -20,7 +20,26 @@ class Airport:
         return runways
     
     # def change_runway_setting(runway number, mode)
-    
+        """
+        Changes the operating mode of a specific runway, Modes: LANDING_ONLY, TAKE_OFF_ONLY, MIXED_MODE
+        """
+    def change_runway_mode(self, runway_index, new_mode):
+
+        if 0 <= runway_index < len(self.runways):
+            self.runways[runway_index].setMode(new_mode)
+            print(f"Runway {runway_index} mode changed to {new_mode.name}")
+        else:
+            print(f"Error: Runway {runway_index} does not exist.")
+            
+    def set_inbound_flow_rate(self, new_rate):
+        """Adjusts the hourly inbound flow of planes."""
+        self.inboundFlowRate = new_rate
+        print(f"Inbound flow rate updated to {self.inboundFlowRate} planes per hour.")
+
+    def set_outbound_flow_rate(self, new_rate):
+        """Adjusts the hourly outbound flow of planes."""
+        self.outboundFlowRate = new_rate
+        print(f"Outbound flow rate updated to {self.outboundFlowRate} planes per hour.")
 
 
     
