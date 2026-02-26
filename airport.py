@@ -88,7 +88,11 @@ class Airport:
     def processDepartures(self):
         print("Departures processing")
         
-        
+
+
+
+
+
     def add_to_landing(self, flight):
         if self.landing_queue == None:
             landing_queue = backend.holding_object(flight,flight.actual_time)
@@ -110,3 +114,11 @@ class Airport:
     def land(self):
         if self.holdingPattern == None:
             return False
+        else:
+            plane = self.holdingPattern
+            self.holdingPattern = self.holdingPattern.next
+            self.landing_size -=1
+            assign_runway(plane)
+
+    def assign_runway(flight: backend.holding_object):
+        pass
