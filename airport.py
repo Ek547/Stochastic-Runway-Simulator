@@ -15,6 +15,8 @@ class Airport:
         self.takeOffQueue =None
         self.landing_size = 0
         self.take_off_size = 0
+        self.maxTakeOff = 0
+        self.maxLanding = 0
         self.cancelled = 0
         self.diverted = 0
 
@@ -54,6 +56,10 @@ class Airport:
     def tick(self):
         self.processArrivals()
         self.processDepartures()
+        if self.maxLanding < self.landing_size:
+            self.maxLanding = self.landing_size
+        if self.maxTakeOff < self.take_off_size:
+            self.maxTakeOff = self.take_off_size
         #process holding patterns
         for plane in list(self.holdingPattern): 
             plane.consumeFuel()
@@ -110,15 +116,15 @@ class Airport:
         f.write(f"Outbound Flow Rate: {self.outboundFlowRate} \n")
         f.write(f"Number of runways: {len(self.runways)} \n")
         f.write("\n")
-        f.write(f"Maximum Size of Take-off queue: \n")
+        f.write(f"Maximum Size of Take-off queue: {self.maxTakeOff}\n")
         f.write(f"Average wait time to depart: \n")
         f.write(f"Maximum delay for departures: \n")
-        f.write(f"Average delay for departures: ")
+        f.write(f"Average delay for departures: \n")
         f.write("\n")
-        f.write(f"Maximum Size of Holding Pattern: \n")
+        f.write(f"Maximum Size of Holding Pattern: {self.maxLanding}\n")
         f.write(f"Average hold time: \n")
         f.write(f"Maximum delay for arrivals: \n")
-        f.write(f"Average delay for arrivals: ")
+        f.write(f"Average delay for arrivals: \n")
         f.write("\n")
         landing, takeoff, mixed = self.getRunwayInfo()
         f.write(f"Number of landing runways: {landing} \n")
