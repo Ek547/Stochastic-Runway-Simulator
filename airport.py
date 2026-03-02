@@ -10,8 +10,8 @@ class Airport:
         self.inboundFlowRate = inboundRate
         self.outboundFlowRate = outboundRate
         self.runways = self.createRunways(numRunways)
-        self.holdingPattern 
-        self.takeOffQueue
+        self.holdingPattern = None
+        self.takeOffQueue =None
         self.landing_size = 0
         self.take_off_size = 0
 
@@ -88,7 +88,11 @@ class Airport:
     def processDepartures(self):
         print("Departures processing")
         
-        
+
+
+
+
+
     def add_to_landing(self, flight):
         if self.landing_queue == None:
             landing_queue = backend.holding_object(flight,flight.actual_time)
@@ -106,3 +110,23 @@ class Airport:
             temp.next = backend.holding_object(flight,flight.actualtime)
             self.landing_size+=1
             return True
+    
+    def land(self):
+        if self.holdingPattern == None:
+            return False
+        else:
+            plane = self.holdingPattern
+            self.holdingPattern = self.holdingPattern.next
+            self.landing_size -=1
+            self.assign_runway(plane)
+
+    def assign_runway(self,flight: backend.holding_object):
+        i =0
+        while i < len(self.runways) and (self.runways[i].isAvailable() ==False or self.runways[i].getmode() != RunwayMode.TAKE_OFF_ONLY):
+           i+=1
+        if i<len:
+           self.runways[i].assignflight(flight.plane)
+           print(self.runways[i].number)
+
+        
+        
