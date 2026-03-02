@@ -118,7 +118,15 @@ class Airport:
             plane = self.holdingPattern
             self.holdingPattern = self.holdingPattern.next
             self.landing_size -=1
-            assign_runway(plane)
+            self.assign_runway(plane)
 
-    def assign_runway(flight: backend.holding_object):
-        pass
+    def assign_runway(self,flight: backend.holding_object):
+        i =0
+        while i < len(self.runways) and (self.runways[i].isAvailable() ==False or self.runways[i].getmode() != RunwayMode.TAKE_OFF_ONLY):
+           i+=1
+        if i<len:
+           self.runways[i].assignflight(flight.plane)
+           print(self.runways[i].number)
+
+        
+        
