@@ -147,7 +147,11 @@ class Airport:
     def processDepartures(self):
         print("Departures processing")
         
+    def calculateLandingScore(self):
+        return 0
 
+    def calculateTakeOffScore(self):
+        return 0
 
 
 
