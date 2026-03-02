@@ -4,6 +4,7 @@ from enums import *
 import backend
 import flight
 import runway as r
+import os
 
 class Airport:
     def __init__(self, inboundRate: int, outboundRate: int, numRunways: int):
@@ -99,7 +100,31 @@ class Airport:
                         self.take_off_size -= 1
     
     def generateReport(self):
-        print("Report")
+        f = open(createFile(), "w")
+        f.write("Report:\n")
+        f.write("Inbound Flow Rate: " + str(self.inboundFlowRate) + "\n")
+        f.write("Outbound Flow Rate: " + str(self.outboundFlowRate) + "\n")
+        f.write("Number of runways: " + str(len(self.runways)) + "\n")
+        f.write("\n")
+        f.write("Maximum Size of Take-off queue:" + "\n")
+        f.write("Average wait time to depart: " + "\n")
+        f.write("Maximum delay for departures: " + "\n")
+        f.write("Average delay for departures: ")
+        f.write("\n")
+        f.write("Maximum Size of Holding Pattern:" + "\n")
+        f.write("Average hold time: " + "\n")
+        f.write("Maximum delay for arrivals: " + "\n")
+        f.write("Average delay for arrivals: ")
+        f.write("\n")
+        f.write("Number of landing runways: " + "\n")
+        f.write("Number of take-off runways: " + "\n")
+        f.write("Number of mixed-mode runways: " + "\n")
+        f.write("\n")
+        f.write("Maximum number of cancelled planes: " + "\n")
+        f.write("Maximum number of diverted planes: " + "\n")
+        f.close()
+        print("The new report has been saved to " + os.getcwd())
+
 
     def processArrivals(self):
         print("Arrivals processing")
@@ -148,4 +173,11 @@ class Airport:
            print(self.runways[i].number)
 
         
-        
+def createFile():
+    i = 1
+    str = "report.txt"
+    while os.path.exists(str):
+        str = "report" + f"{i}" + ".txt"
+        i += 1
+    return str
+
