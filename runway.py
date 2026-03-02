@@ -1,7 +1,8 @@
-from enum import Enum
+from enums import RunwayMode, RunwayStatus
+
 #Tempate/placeholder
 class Runway:
-    def __init__(self,number, length, bearing, mode,status):
+    def __init__(self, number: int, length: int, bearing: int, mode: RunwayMode, status: RunwayStatus):
         self.number = number 
         self.length = length #Currently setting all lengths to 2,500m - change this if time
         self.bearing = bearing #String from 01 - 36 (amount in degrees / 10)
@@ -16,7 +17,7 @@ class Runway:
         return False
     
     #Change the runways mode
-    def setMode(self, m):
+    def setMode(self, m: RunwayMode):
         self.mode = m
     
     #Add a flight to the runway if the runway has no plane on it
@@ -25,16 +26,3 @@ class Runway:
             self.allocatedFlight = f
             return True
         return False
-    
-
-class RunwayMode(Enum):
-    LANDING_ONLY = 1
-    TAKE_OFF_ONLY = 2
-    MIXED_MODE = 3
-
-class RunwayStatus(Enum):
-    AVAILABLE = 1
-    INSPECTION = 2
-    SNOW_CLEARANCE = 3
-    CLOSED = 4
-

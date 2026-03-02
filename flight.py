@@ -1,16 +1,19 @@
-import random
-from enum import Enum
+from numpy import random
+import datetime
 
+from enums import EmergencyStatus, FlightType
 
 #placeholder/template
 class Flight:
-    def __init__(self, ident, origin, destination, scheduled_time, flight_type):
+    # Can't do type hints for out custom classes, like flightype due to code ordering. Might be worth using an enums.py
+    def __init__(self, ident: str, origin: str, destination: str, scheduled_time:datetime.datetime, flight_type: FlightType):
         self.ident = ident
         self.origin = origin
         self.destination = destination
         self.scheduled_time = scheduled_time
         self.flight_type = flight_type # 'Arrival' or 'Departure'
         self.fuel_litres = random.uniform(20, 60)
+        self.actual_time = getRandomTime(scheduled_time)
         self.status = EmergencyStatus.NONE
 
     def __repr__(self):
@@ -27,12 +30,7 @@ class Flight:
               return False
          return True
     
-class EmergencyStatus(Enum):
-     NONE = 1
-     LOW_FUEL = 2
-     MECHANICAL_FAILURE = 3
-     PASSENGER_HEALTH = 4
-
-class FlightType(Enum):
-     ARRIVAL = 1
-     DEPARTURE = 2
+def getRandomTime(time: datetime.datetime):
+     displacement = random.normal(0, 5)
+     timeDiff = datetime.timedelta(minutes=displacement)
+     return time+timeDiff
