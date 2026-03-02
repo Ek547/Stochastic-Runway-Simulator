@@ -15,6 +15,8 @@ class Airport:
         self.takeOffQueue =None
         self.landing_size = 0
         self.take_off_size = 0
+        self.cancelled = 0
+        self.diverted = 0
 
     def createRunways(self, numRunways: int):
         runways = []
@@ -58,6 +60,7 @@ class Airport:
             if plane.fuel_litres < 10:
                 self.holdingPattern.remove(plane)
                 plane.divert()
+                self.diverted += 1
                 self.landing_size -= 1
         #process take-ooff queue
         for plane in list(self.takeOffQueue):
@@ -66,6 +69,7 @@ class Airport:
             if expected_wait > 60:
                 self.takeOffQueue.remove(plane)
                 plane.cancel()
+                self.cancelled += 1
                 self.take_off_size -= 1
         # allocation phase
         for runway in self.runways:
@@ -102,29 +106,29 @@ class Airport:
     def generateReport(self):
         f = open(createFile(), "w")
         f.write("Report:\n")
-        f.write("Inbound Flow Rate: " + str(self.inboundFlowRate) + "\n")
-        f.write("Outbound Flow Rate: " + str(self.outboundFlowRate) + "\n")
-        f.write("Number of runways: " + str(len(self.runways)) + "\n")
+        f.write(f"Inbound Flow Rate: {self.inboundFlowRate} \n")
+        f.write(f"Outbound Flow Rate: {self.outboundFlowRate} \n")
+        f.write(f"Number of runways: {len(self.runways)} \n")
         f.write("\n")
-        f.write("Maximum Size of Take-off queue:" + "\n")
-        f.write("Average wait time to depart: " + "\n")
-        f.write("Maximum delay for departures: " + "\n")
-        f.write("Average delay for departures: ")
+        f.write(f"Maximum Size of Take-off queue: \n")
+        f.write(f"Average wait time to depart: \n")
+        f.write(f"Maximum delay for departures: \n")
+        f.write(f"Average delay for departures: ")
         f.write("\n")
-        f.write("Maximum Size of Holding Pattern:" + "\n")
-        f.write("Average hold time: " + "\n")
-        f.write("Maximum delay for arrivals: " + "\n")
-        f.write("Average delay for arrivals: ")
+        f.write(f"Maximum Size of Holding Pattern: \n")
+        f.write(f"Average hold time: \n")
+        f.write(f"Maximum delay for arrivals: \n")
+        f.write(f"Average delay for arrivals: ")
         f.write("\n")
-        f.write("Number of landing runways: " + "\n")
-        f.write("Number of take-off runways: " + "\n")
-        f.write("Number of mixed-mode runways: " + "\n")
+        landing, takeoff, mixed = self.getRunwayInfo()
+        f.write(f"Number of landing runways: {landing} \n")
+        f.write(f"Number of take-off runways: {takeoff} \n")
+        f.write(f"Number of mixed-mode runways: {mixed} \n")
         f.write("\n")
-        f.write("Maximum number of cancelled planes: " + "\n")
-        f.write("Maximum number of diverted planes: " + "\n")
+        f.write(f"Maximum number of cancelled planes: {self.cancelled}\n")
+        f.write(f"Maximum number of diverted planes: {self.diverted}\n")
         f.close()
-        print("The new report has been saved to " + os.getcwd())
-
+        print(f"The new report has been saved to {os.getcwd()}")
 
     def processArrivals(self):
         print("Arrivals processing")
@@ -171,6 +175,19 @@ class Airport:
         if i<len:
            self.runways[i].assignflight(flight.plane)
            print(self.runways[i].number)
+
+    def getRunwayInfo(self):
+        landing = 0
+        takeoff = 0
+        mixed = 0
+        for i in self.runways:
+            if i.mode == RunwayMode.LANDING_ONLY:
+                landing += 1
+            elif i.mode == RunwayMode.TAKE_OFF_ONLY:
+                takeoff += 1
+            else:
+                mixed += 1
+        return landing, takeoff, mixed
 
         
 def createFile():
