@@ -17,43 +17,20 @@ class Flight:
         self.status = EmergencyStatus.NONE
 
     def __repr__(self):
-          return f"[{self.flight_type}] {self.ident}: {self.origin} -> {self.destination} @ {self.scheduled_time} fuel:{self.fuel_litres}\n"
+        return f"[{self.flight_type}] {self.ident}: {self.origin} -> {self.destination} @ {self.scheduled_time} fuel:{self.fuel_litres}\n"
     
     def getWaitTime(self):
-          print("wait time")
+        print("wait time")
 
     def consumeFuel(self):
-         self.fuel_litres -= 1
+        self.fuel_litres -= 1
     
     def isEmergency(self):
          if self.status == EmergencyStatus.NONE:
               return False
          return True
     
-<<<<<<< HEAD
-    def divert(self):
-         self.flight_type = FlightType.DIVERTED
-
-    def cancel(self):
-         self.flight_type = FlightType.CANCELLED
-    
-class EmergencyStatus(Enum):
-     NONE = 1
-     LOW_FUEL = 2
-     MECHANICAL_FAILURE = 3
-     PASSENGER_HEALTH = 4
-=======
 def getRandomTime(time: datetime.datetime):
      displacement = random.normal(0, 5)
      timeDiff = datetime.timedelta(minutes=displacement)
      return time+timeDiff
->>>>>>> 41e2fded3bf3e68b5e4ae0fc0a5f9d99c99f8024
-
-<<<<<<< HEAD
-class FlightType(Enum):
-     ARRIVAL = 1
-     DEPARTURE = 2
-     CANCELLED = 3
-     DIVERTED = 4
-=======
->>>>>>> 41e2fded3bf3e68b5e4ae0fc0a5f9d99c99f8024
