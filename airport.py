@@ -10,10 +10,12 @@ class Airport:
         self.inboundFlowRate = inboundRate
         self.outboundFlowRate = outboundRate
         self.runways = self.createRunways(numRunways)
-        self.holdingPattern = None
-        self.takeOffQueue =None
+        self.holdingPattern = []
+        self.takeOffQueue = []
         self.landing_size = 0
         self.take_off_size = 0
+        self.current_time = 0         # Added for the clock
+        self.master_schedule = []     # Added for arrival generation
 
     def createRunways(self, numRunways: int):
         runways = []
@@ -43,12 +45,31 @@ class Airport:
         self.outboundFlowRate = new_rate
         print(f"Outbound flow rate updated to {self.outboundFlowRate} planes per hour.")
 
+    #Changes the status of a specific runway (e.g., to simulate snow/failure).
+    def change_runway_status(self, runway_index, new_status):
+        if 0 <= runway_index < len(self.runways):
+            self.runways[runway_index].status = new_status
+            print(f"Runway {runway_index} status changed to {new_status.name}")
+        else:
+            print(f"Error: Runway {runway_index} does not exist.")
+
+    #Adds a new runway to the airport up to the maximum limit of 10.
+    def add_runway(self):
+        if len(self.runways) < 10:
+            new_id = len(self.runways)
+            new_runway = r.Runway(new_id, 2500, "09", RunwayMode.MIXED_MODE, RunwayStatus.AVAILABLE)
+            self.runways.append(new_runway)
+            print(f"Runway {new_id} added to the airport. Total runways: {len(self.runways)}")
+        else:
+            print("Error: Maximum capacity of 10 runways reached.")
 
     
     def addFlight(self, f):
         print("add flight")
     
     def tick(self):
+        self.current_time += 1 # Advance the internal clock
+        
         self.processArrivals()
         self.processDepartures()
         #process holding patterns
@@ -97,12 +118,31 @@ class Airport:
                         next_departure = self.takeOffQueue.pop(0)
                         runway.assignFlight(next_departure)
                         self.take_off_size -= 1
+
+
     
     def generateReport(self):
         print("Report")
-
+    
+    #Checks schedule for arriving flights, adds to holding pattern, and sorts by priority.
     def processArrivals(self):
-        print("Arrivals processing")
+            new_arrivals = False
+            # Look through the schedule for flights arriving right now
+            for flight in self.master_schedule:
+                if flight.flight_type == flight.FlightType.ARRIVAL and flight.actual_time == self.current_time:
+                    self.holdingPattern.append(flight)
+                    self.landing_size += 1
+                    new_arrivals = True
+                    print(f"[{self.current_time}] Flight {flight.ident} has entered the holding pattern!")
+    
+            # Re-sort holding pattern: 1. Emergencies, 2. Fuel Critical, 3. FIFO
+            if new_arrivals:
+                self.holdingPattern.sort(key=lambda p: (
+                    not p.isEmergency(), 
+                    p.fuel_litres >= 10, 
+                    p.scheduled_time
+                ))
+
 
     def processDepartures(self):
         print("Departures processing")
