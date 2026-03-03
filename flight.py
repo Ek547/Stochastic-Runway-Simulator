@@ -23,6 +23,7 @@ class Flight:
          print("wait time")
 
     def consumeFuel(self):
+         self.fuel_litres -= 1
          print("Reduce fuel")
     
     def isEmergency(self):

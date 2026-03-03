@@ -1,12 +1,13 @@
 
 #placeholder
 from enums import *
-import backend
+from backend import holding_object, upcoming_flights
 import flight
 import runway as r
+import datetime
 
 class Airport:
-    def __init__(self, inboundRate: int, outboundRate: int, numRunways: int):
+    def __init__(self, inboundRate: int, outboundRate: int, numRunways: int, start_time : datetime.datetime):
         self.inboundFlowRate = inboundRate
         self.outboundFlowRate = outboundRate
         self.runways = self.createRunways(numRunways)
@@ -14,6 +15,9 @@ class Airport:
         self.takeOffQueue =None
         self.landing_size = 0
         self.take_off_size = 0
+
+        self.store = upcoming_flights(inboundRate,outboundRate,)
+        self.current_time = start_time
 
     def createRunways(self, numRunways: int):
         runways = []
@@ -30,6 +34,7 @@ class Airport:
         print("add flight")
     
     def tick(self):
+        self.current_time = self.current_time + datetime.timedelta(minutes=1)
         self.processArrivals()
         self.processDepartures()
         #process holding patterns
@@ -83,19 +88,22 @@ class Airport:
         print("Report")
 
     def processArrivals(self):
+        while self.store.check_arrival_time() <= self.current_time:
+            new = self.store.get_next_arrival()
         print("Arrivals processing")
 
     def processDepartures(self):
+        while self.store.check_departure_time() <= self.current_time:
+            new = self.store.get_next_departure()
         print("Departures processing")
         
 
 
 
 
-
     def add_to_landing(self, flight):
         if self.landing_queue == None:
-            landing_queue = backend.holding_object(flight,flight.actual_time)
+            landing_queue = holding_object(flight,flight.actual_time)
             self.landing_size =1
             return True
         else:
@@ -107,7 +115,8 @@ class Airport:
                     pass#insert into queue here
                     self.landing_size+=1
                     return False
-            temp.next = backend.holding_object(flight,flight.actualtime)
+
+            temp.next = holding_object(flight,flight.actualtime)
             self.landing_size+=1
             return True
     
@@ -120,11 +129,11 @@ class Airport:
             self.landing_size -=1
             self.assign_runway(plane)
 
-    def assign_runway(self,flight: backend.holding_object):
+    def assign_runway(self,flight: holding_object):
         i =0
         while i < len(self.runways) and (self.runways[i].isAvailable() ==False or self.runways[i].getmode() != RunwayMode.TAKE_OFF_ONLY):
            i+=1
-        if i<len:
+        if i<len(self.runways):
            self.runways[i].assignflight(flight.plane)
            print(self.runways[i].number)
 
