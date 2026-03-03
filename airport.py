@@ -29,9 +29,6 @@ class Airport:
         return runways
     
     # def change_runway_setting(runway number, mode)
-        """
-        Changes the operating mode of a specific runway, Modes: LANDING_ONLY, TAKE_OFF_ONLY, MIXED_MODE
-        """
     def change_runway_mode(self, runway_index, new_mode):
 
         if 0 <= runway_index < len(self.runways):
