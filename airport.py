@@ -4,6 +4,7 @@ from enums import *
 import backend
 import flight
 import runway as r
+import os
 
 class Airport:
     def __init__(self, inboundRate: int, outboundRate: int, numRunways: int):
@@ -14,6 +15,10 @@ class Airport:
         self.takeOffQueue = []
         self.landing_size = 0
         self.take_off_size = 0
+        self.maxTakeOff = 0
+        self.maxLanding = 0
+        self.cancelled = 0
+        self.diverted = 0
         self.current_time = 0         # Added for the clock
         self.master_schedule = []     # Added for arrival generation
 
@@ -72,12 +77,17 @@ class Airport:
         
         self.processArrivals()
         self.processDepartures()
+        if self.maxLanding < self.landing_size:
+            self.maxLanding = self.landing_size
+        if self.maxTakeOff < self.take_off_size:
+            self.maxTakeOff = self.take_off_size
         #process holding patterns
         for plane in list(self.holdingPattern): 
             plane.consumeFuel()
             if plane.fuel_litres < 10:
                 self.holdingPattern.remove(plane)
                 plane.divert()
+                self.diverted += 1
                 self.landing_size -= 1
         #process take-ooff queue
         for plane in list(self.takeOffQueue):
@@ -86,6 +96,7 @@ class Airport:
             if expected_wait > 60:
                 self.takeOffQueue.remove(plane)
                 plane.cancel()
+                self.cancelled += 1
                 self.take_off_size -= 1
         # allocation phase
         for runway in self.runways:
@@ -122,9 +133,32 @@ class Airport:
 
     
     def generateReport(self):
-        print("Report")
-    
-    #Checks schedule for arriving flights, adds to holding pattern, and sorts by priority.
+        f = open(createFile(), "w")
+        f.write("Report:\n")
+        f.write(f"Inbound Flow Rate: {self.inboundFlowRate} \n")
+        f.write(f"Outbound Flow Rate: {self.outboundFlowRate} \n")
+        f.write(f"Number of runways: {len(self.runways)} \n")
+        f.write("\n")
+        f.write(f"Maximum Size of Take-off queue: {self.maxTakeOff}\n")
+        f.write(f"Average wait time to depart: \n")
+        f.write(f"Maximum delay for departures: \n")
+        f.write(f"Average delay for departures: \n")
+        f.write("\n")
+        f.write(f"Maximum Size of Holding Pattern: {self.maxLanding}\n")
+        f.write(f"Average hold time: \n")
+        f.write(f"Maximum delay for arrivals: \n")
+        f.write(f"Average delay for arrivals: \n")
+        f.write("\n")
+        landing, takeoff, mixed = self.getRunwayInfo()
+        f.write(f"Number of landing runways: {landing} \n")
+        f.write(f"Number of take-off runways: {takeoff} \n")
+        f.write(f"Number of mixed-mode runways: {mixed} \n")
+        f.write("\n")
+        f.write(f"Maximum number of cancelled planes: {self.cancelled}\n")
+        f.write(f"Maximum number of diverted planes: {self.diverted}\n")
+        f.close()
+        print(f"The new report has been saved to {os.getcwd()}")
+
     def processArrivals(self):
             new_arrivals = False
             # Look through the schedule for flights arriving right now
@@ -191,5 +225,25 @@ class Airport:
            self.runways[i].assignflight(flight.plane)
            print(self.runways[i].number)
 
+    def getRunwayInfo(self):
+        landing = 0
+        takeoff = 0
+        mixed = 0
+        for i in self.runways:
+            if i.mode == RunwayMode.LANDING_ONLY:
+                landing += 1
+            elif i.mode == RunwayMode.TAKE_OFF_ONLY:
+                takeoff += 1
+            else:
+                mixed += 1
+        return landing, takeoff, mixed
+
         
-        
+def createFile():
+    i = 1
+    str = "report.txt"
+    while os.path.exists(str):
+        str = "report" + f"{i}" + ".txt"
+        i += 1
+    return str
+

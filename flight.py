@@ -17,13 +17,13 @@ class Flight:
         self.status = EmergencyStatus.NONE
 
     def __repr__(self):
-            return f"[{self.flight_type}] {self.ident}: {self.origin} -> {self.destination} @ {self.scheduled_time} fuel:{self.fuel_litres}\n"
+        return f"[{self.flight_type}] {self.ident}: {self.origin} -> {self.destination} @ {self.scheduled_time} fuel:{self.fuel_litres}\n"
     
     def getWaitTime(self):
-         print("wait time")
+        print("wait time")
 
     def consumeFuel(self):
-         print("Reduce fuel")
+        self.fuel_litres -= 1
     
     def isEmergency(self):
          if self.status == EmergencyStatus.NONE:
