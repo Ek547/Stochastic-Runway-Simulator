@@ -15,6 +15,7 @@ class Flight:
         self.fuel_litres = random.uniform(20, 60)
         self.actual_time = getRandomTime(scheduled_time)
         self.status = EmergencyStatus.NONE
+        self.estimated_Arrival_time = scheduled_time
 
     def __repr__(self):
         return f"[{self.flight_type}] {self.ident}: {self.origin} -> {self.destination} @ {self.scheduled_time} fuel:{self.fuel_litres}\n"
