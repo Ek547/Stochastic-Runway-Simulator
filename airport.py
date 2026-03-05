@@ -90,6 +90,7 @@ class Airport:
     def processArrivals(self):
         while self.store.check_arrival_time() <= self.current_time:
             new = self.store.get_next_arrival()
+            self.add_to_landing(new)
         print("Arrivals processing")
 
     def processDepartures(self):
