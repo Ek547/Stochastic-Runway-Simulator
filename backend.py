@@ -1,5 +1,7 @@
+from datetime import datetime
+import random
 import flight
-
+from enums import FlightType
 
 class holding_object:
     def __init__(self,f,t):
@@ -7,3 +9,79 @@ class holding_object:
         self.time = t
         self.next = None
 
+class upcoming_flights:
+    def __init__(self,inbound,outbound,start,num_hours):
+        self.arrivals = []
+        self.departures = []
+        self.generate_flights(inbound,outbound,start,num_hours)
+        self.arrivals.sort(key=lambda flight: flight.actual_time)
+        self.departures.sort(key=lambda flight: flight.actual_time)
+
+        self.next_ready_arrival = 0
+        self.next_ready_departure =0
+
+
+    def get_next_departure(self):
+    #returns next departure if it exist s otherwise returns None
+    #Must check_departure_time() and compare time first
+        if self.next_ready_departure < len(self.departures):
+            self.next_ready_departure +=1
+            return self.departures[self.next_ready_departure]
+        else:
+            return None
+
+    def check_departure_time(self):
+        return self.departures[self.next_ready_departure].actual_time
+
+    def get_next_arrival(self):
+    #returns next arrival if it exists otherwise returns None
+    #Must check_departure_time() and compare time first
+        if self.next_ready_arrival < len(self.arrivals):
+            self.next_ready_departure +=1
+            return self.departures[self.next_ready_departure]
+        else:
+            return None
+
+    def check_arrival_time(self):
+        return self.arrivals[self.next_ready_arrival].actual_time
+
+
+    def generate_flights(self,inbound_rate: int, outbound_rate: int, start_time: datetime.datetime, hours_to_generate: int = 1):
+        generated_flights = []
+        
+        # Example airport codes
+        home_airport = "LHR"
+        other_airports = ["JFK", "CDG", "DXB", "FRA", "AMS", "MAD", "YYZ"]
+
+        for hour in range(hours_to_generate):
+                current_hour_start = start_time + datetime.timedelta(hours=hour)
+                # Generate the Arrivals
+                if inbound_rate > 0:
+                    inbound_interval = 60 / inbound_rate
+                    for i in range(inbound_rate):
+                        # Calculate the exact minute for this flight
+                        minute_offset = int(i * inbound_interval)
+                        sched_time = current_hour_start + datetime.timedelta(minutes=minute_offset)
+                        
+                        # Create random flight details
+                        ident = f"BA{random.randint(100, 999)}"
+                        origin = random.choice(other_airports)
+                        destination = home_airport
+                        
+                        new_flight = flight.Flight(ident, origin, destination, sched_time, FlightType.ARRIVAL)
+                        self.arrivals.append(new_flight)
+
+                # Generate the outbound flights (Departures)
+                if outbound_rate > 0:
+                    outbound_interval = 60 / outbound_rate
+                    for i in range(outbound_rate):
+                        # Calculate the exact minute for this flight
+                        minute_offset = int(i * outbound_interval)
+                        sched_time = current_hour_start + datetime.timedelta(minutes=minute_offset)
+                        
+                        ident = f"QA{random.randint(100, 999)}"
+                        origin = home_airport
+                        destination = random.choice(other_airports)
+                        
+                        new_flight = flight.Flight(ident, origin, destination, sched_time, FlightType.DEPARTURE)
+                        self.departures.append(new_flight)

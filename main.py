@@ -1,8 +1,9 @@
 import time
 from airport import Airport
+import datetime
 
 def main():
-    my_airport = Airport(15, 15, 2)
+    my_airport = Airport(15, 15, 2,datetime.datetime.now())
     # The tick() method represents 1 minute of airport time.
     # To make 5 airport minutes pass in 1 real-life second we set the delay to 0.2 seconds (1 second / 5 ticks = 0.2)
     SECONDS_PER_TICK = 0.2 
