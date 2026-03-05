@@ -191,13 +191,28 @@ class Airport:
         while self.store.check_departure_time() <= self.current_time:
             new = self.store.get_next_departure()
         print("Departures processing")
-        
+
+    
+    # Formula: Total Expected Delay + Weighted Inverse of Fuel Left   
     def calculateLandingScore(self):
-        return 0
+        total_score = 0
+        for plane in self.holdingPattern:
+            delay = plane.getWaitTime()
+            if delay is not None:
+                total_score += delay
+            if plane.fuel_litres > 0:
+                total_score += (100.0 / plane.fuel_litres) # Fuel Penalty
+        return total_score
 
+    
+    # Formula: Total Expected Delay of Queue       
     def calculateTakeOffScore(self):
-        return 0
-
+        total_score = 0
+        for plane in self.takeOffQueue:
+            delay = plane.getWaitTime()
+            if delay is not None:
+                total_score += delay
+        return total_score
 
 
     def add_to_landing(self, flight):
