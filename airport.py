@@ -41,16 +41,16 @@ class Airport:
         else:
             print(f"Error: Runway {runway_index} does not exist.")
             
+    #Adjusts the hourly inbound flow of planes.   
     def set_inbound_flow_rate(self, new_rate):
-        """Adjusts the hourly inbound flow of planes."""
         self.inboundFlowRate = new_rate
         self.store = upcoming_flights(self.inboundFlowRate,self.outboundFlowRate,self.current_time,24)
         print(f"Inbound flow rate updated to {self.inboundFlowRate} planes per hour.")
-
+        
+    #Adjusts the hourly outbound flow of planes.
     def set_outbound_flow_rate(self, new_rate):
-        """Adjusts the hourly outbound flow of planes."""
         self.outboundFlowRate = new_rate
-        self.store = upcoming_flights(self.inboundRate,self.outboundRate,self.current_time,24)
+        self.store = upcoming_flights(self.inboundFlowRate,self.outboundFlowRate,self.current_time,24)
         print(f"Outbound flow rate updated to {self.outboundFlowRate} planes per hour.")
 
     #Changes the status of a specific runway (e.g., to simulate snow/failure).
