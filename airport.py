@@ -94,7 +94,7 @@ class Airport:
                 self.landing_size -= 1
         #process take-ooff queue
         for plane in list(self.takeOffQueue):
-            expected_wait = plane.getWaitTime()
+            expected_wait = plane.getWaitTime(self.current_time)
             # Cancel if the flight is delayed more than 60 minutes 
             if expected_wait > 60:
                 self.takeOffQueue.remove(plane)
@@ -197,7 +197,7 @@ class Airport:
     def calculateLandingScore(self):
         total_score = 0
         for plane in self.holdingPattern:
-            delay = plane.getWaitTime()
+            delay = plane.getWaitTime(self.current_time)
             if delay is not None:
                 total_score += delay
             if plane.fuel_litres > 0:
@@ -209,7 +209,7 @@ class Airport:
     def calculateTakeOffScore(self):
         total_score = 0
         for plane in self.takeOffQueue:
-            delay = plane.getWaitTime()
+            delay = plane.getWaitTime(self.current_time)
             if delay is not None:
                 total_score += delay
         return total_score
