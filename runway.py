@@ -20,6 +20,15 @@ class Runway:
     def setMode(self, m: RunwayMode):
         self.mode = m
     
+    def setStatus(self. s):
+        self.status = s
+    
+    def getMode(self):
+        return self.mode
+    
+    def getStatus(self):
+        return self.status
+    
     #Add a flight to the runway if the runway has no plane on it
     def assignFlight(self, f):
         if self.isAvailable():

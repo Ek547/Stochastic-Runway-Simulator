@@ -15,16 +15,16 @@ class Flight:
         self.fuel_litres = random.uniform(20, 60)
         self.actual_time = getRandomTime(scheduled_time)
         self.status = EmergencyStatus.NONE
+        self.estimated_Arrival_time = scheduled_time
 
     def __repr__(self):
-            return f"[{self.flight_type}] {self.ident}: {self.origin} -> {self.destination} @ {self.scheduled_time} fuel:{self.fuel_litres}\n"
+        return f"[{self.flight_type}] {self.ident}: {self.origin} -> {self.destination} @ {self.scheduled_time} fuel:{self.fuel_litres}\n"
     
     def getWaitTime(self):
-         print("wait time")
+        print("wait time")
 
     def consumeFuel(self):
-         self.fuel_litres -= 1
-         print("Reduce fuel")
+        self.fuel_litres -= 1
     
     def isEmergency(self):
          if self.status == EmergencyStatus.NONE:
