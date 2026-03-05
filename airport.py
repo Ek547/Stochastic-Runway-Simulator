@@ -20,10 +20,10 @@ class Airport:
         self.maxLanding = 0
         self.cancelled = 0
         self.diverted = 0
-        self.current_time = 0         # Added for the clock
-        self.master_schedule = []     # Added for arrival generation
+        #self.current_time = 0         # Added for the clock
+        #self.master_schedule = []     # Added for arrival generation
 
-        self.store = upcoming_flights(inboundRate,outboundRate,)
+        self.store = upcoming_flights(inboundRate,outboundRate,start_time,24)
         self.current_time = start_time
 
     def createRunways(self, numRunways: int):
@@ -44,11 +44,13 @@ class Airport:
     def set_inbound_flow_rate(self, new_rate):
         """Adjusts the hourly inbound flow of planes."""
         self.inboundFlowRate = new_rate
+        self.store = upcoming_flights(self.inboundRate,self.outboundRate,self.current_time,24)
         print(f"Inbound flow rate updated to {self.inboundFlowRate} planes per hour.")
 
     def set_outbound_flow_rate(self, new_rate):
         """Adjusts the hourly outbound flow of planes."""
         self.outboundFlowRate = new_rate
+        self.store = upcoming_flights(self.inboundRate,self.outboundRate,self.current_time,24)
         print(f"Outbound flow rate updated to {self.outboundFlowRate} planes per hour.")
 
     #Changes the status of a specific runway (e.g., to simulate snow/failure).
@@ -75,6 +77,7 @@ class Airport:
     
     def tick(self):
         self.current_time = self.current_time + datetime.timedelta(minutes=1)
+        self.free_runways()#free all empty runways
         self.processArrivals()
         self.processDepartures()
         if self.maxLanding < self.landing_size:
@@ -246,7 +249,12 @@ class Airport:
                 mixed += 1
         return landing, takeoff, mixed
 
-        
+    def free_runways(self):
+        for i in range(len(self.runways)):
+            self.runways[i].free(self.current_time)
+
+
+
 def createFile():
     i = 1
     str = "report.txt"
