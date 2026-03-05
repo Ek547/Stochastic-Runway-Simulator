@@ -44,7 +44,7 @@ class Airport:
     def set_inbound_flow_rate(self, new_rate):
         """Adjusts the hourly inbound flow of planes."""
         self.inboundFlowRate = new_rate
-        self.store = upcoming_flights(self.inboundRate,self.outboundRate,self.current_time,24)
+        self.store = upcoming_flights(self.inboundFlowRate,self.outboundFlowRate,self.current_time,24)
         print(f"Inbound flow rate updated to {self.inboundFlowRate} planes per hour.")
 
     def set_outbound_flow_rate(self, new_rate):
@@ -112,25 +112,25 @@ class Airport:
                     
                     if land_score > take_off_score and len(self.holdingPattern) > 0:
                         priority_flight = self.holdingPattern.pop(0) 
-                        runway.assignFlight(priority_flight)
+                        runway.assignFlight(priority_flight, self.current_time)
                         self.landing_size -= 1
                     elif len(self.takeOffQueue) > 0:
                         next_departure = self.takeOffQueue.pop(0)
-                        runway.assignFlight(next_departure)
+                        runway.assignFlight(next_departure, self.current_time)
                         self.take_off_size -= 1
                         
                 # landing only runway mode
                 elif runway.mode == RunwayMode.LANDING_ONLY:
                     if len(self.holdingPattern) > 0:
                         priority_flight = self.holdingPattern.pop(0)
-                        runway.assignFlight(priority_flight)
+                        runway.assignFlight(priority_flight, self.current_time)
                         self.landing_size -= 1
                         
                 # take-off only runway mode
                 elif runway.mode == RunwayMode.TAKE_OFF_ONLY:
                     if len(self.takeOffQueue) > 0:
                         next_departure = self.takeOffQueue.pop(0)
-                        runway.assignFlight(next_departure)
+                        runway.assignFlight(next_departure, self.current_time)
                         self.take_off_size -= 1
 
 
