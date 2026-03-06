@@ -204,16 +204,26 @@ class Airport:
 
 
     def processArrivals(self):
+        new_arrival =False
         while self.store.check_arrival_time() != None and self.store.check_arrival_time() <= self.current_time:
             new = self.store.get_next_arrival()
             self.holdingPattern.append(new)
+            print("New arrival:", new)
+            new_arrival = True
             self.landing_size += 1
+        if new_arrival:
+            self.holdingPattern.sort(key=lambda p: (
+                not p.isEmergency(), 
+                round(p.fuel_litres / 5) * 5,
+                p.scheduled_time
+                 ))
         #print("Arrivals processing")
 
     def processDepartures(self):
         while self.store.check_departure_time() != None and self.store.check_departure_time() <= self.current_time:
             new = self.store.get_next_departure()
             self.takeOffQueue.append(new)
+            print("New departure:", new)
             self.take_off_size += 1
         print("Departures processing")
 
@@ -226,7 +236,7 @@ class Airport:
             if delay is not None:
                 total_score += delay
             if plane.fuel_litres > 0:
-                total_score += (100.0 / plane.fuel_litres) # Fuel Penalty
+                total_score += (10.0 / plane.fuel_litres) # Fuel Penalty
         return total_score
 
     

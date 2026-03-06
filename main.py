@@ -32,5 +32,7 @@ def main():
             print("\n24-hour simulation complete!")
             my_airport.generateReport()
             simulation_running = False
+            for air in my_airport.holdingPattern:
+                print(air)
 if __name__ == "__main__":
     main()
