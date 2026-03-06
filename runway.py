@@ -1,6 +1,9 @@
-from enums import RunwayMode, RunwayStatus
+
+
+from enums import RunwayMode, RunwayStatus,AircraftLocation
 from datetime import datetime
 import random
+
 #Tempate/placeholder
 class Runway:
     def __init__(self, number: int, length: int, bearing: int, mode: RunwayMode, status: RunwayStatus):
@@ -36,6 +39,14 @@ class Runway:
         if self.isAvailable():
             self.allocatedFlight = f
             self.vacant_time = t + datetime.timedelta(seconds = random.uniform(45,90))
+            f.location = AircraftLocation.LANDING
+            return True
+        return False
+    
+    def free(self,current_time):
+        if current_time >= self.vacant_time:
+            self.allocatedFlight.location = AircraftLocation.LANDED
+            self.vacant_time = t + datetime.timedelta(seconds = random.uniform(45,90))
             return True
         return False
     
@@ -45,4 +56,3 @@ class Runway:
             self.vacant_time = None
             return True
         return False
-    

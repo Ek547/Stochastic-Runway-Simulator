@@ -223,10 +223,11 @@ class Airport:
         else:
             temp = landing_queue
             while temp.next != None:
-                if temp.flight.status >= flight.status:
+                if temp.flight.status != EmergencyStatus.NONE:
                     temp  = temp.next
-                else:
+                elif temp.flight.estimated_Arrival_time - datetime.timedelta(minutes=temp.flight.fuel_level) < 
                     pass#insert into queue here
+                    flight.location= AircraftLocation.HOLDING
                     self.landing_size+=1
                     return False
 
@@ -243,7 +244,7 @@ class Airport:
             self.landing_size -=1
             self.assign_runway(plane)
 
-    def assign_runway(self,flight: holding_object):
+    def assign_runway_L(self,flight: holding_object):
         i =0
         while i < len(self.runways) and (self.runways[i].isAvailable() ==False or self.runways[i].getmode() != RunwayMode.TAKE_OFF_ONLY):
            i+=1
