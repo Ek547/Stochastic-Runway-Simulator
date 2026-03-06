@@ -39,17 +39,17 @@ class Stats:
     
     def takeoff(self, plane, current_time: datetime.datetime):
         self.totalTakeoff += 1
-        self.totalWaitTakeoff += plane.getWaitTime()
+        self.totalWaitTakeoff += plane.getWaitTime(current_time)
         delay = (current_time - plane.scheduled_time).total_seconds() / 60.0
         if delay < 0:
             delay = 0
-        if delay > self.maxDelayTakeOff :
-            self.maxDelayTakeOff = delay
+        if delay > self.maxDelayTakeoff :
+            self.maxDelayTakeoff = delay
         self.totalDelayTakeoff += delay
 
     def landing(self, plane, current_time: datetime.datetime):
         self.totalLanding += 1
-        self.totalWaitLanding += plane.getWaitTime()
+        self.totalWaitLanding += plane.getWaitTime(current_time)
         delay = (current_time - plane.scheduled_time).total_seconds() / 60.0
         if delay < 0:
             delay = 0

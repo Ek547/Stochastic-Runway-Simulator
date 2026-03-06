@@ -79,8 +79,8 @@ class Airport:
         self.free_runways()#free all empty runways
         self.processArrivals()
         self.processDepartures()
-        self.stats.landingQueueLength()
-        self.stats.takeoffQueueLength()
+        self.stats.landingQueueLength(self.landing_size)
+        self.stats.takeoffQueueLength(self.take_off_size)
         #process holding patterns
         for plane in list(self.holdingPattern): 
             plane.consumeFuel()
@@ -110,16 +110,14 @@ class Airport:
                     if land_score > take_off_score and len(self.holdingPattern) > 0:
                         priority_flight = self.holdingPattern.pop(0) 
                         print(priority_flight)
-                        self.stats.arrival_delay.append(self.current_time - priority_flight.scheduled_time)
                         runway.assignFlight(priority_flight, self.current_time)
                         self.stats.landing(priority_flight, self.current_time)
                         self.landing_size -= 1
                     elif len(self.takeOffQueue) > 0:
                         next_departure = self.takeOffQueue.pop(0)
-                        self.stats.departure_delay.append(self.current_time - next_departure.scheduled_time)
                         print(next_departure)
                         runway.assignFlight(next_departure, self.current_time)
-                        self.stats.takeoff(priority_flight, self.current_time)
+                        self.stats.takeoff(next_departure, self.current_time)
                         self.take_off_size -= 1
                         
                 # landing only runway mode
@@ -127,7 +125,6 @@ class Airport:
                     if len(self.holdingPattern) > 0: 
                         priority_flight = self.holdingPattern.pop(0)
                         print(priority_flight)
-                        self.stats.arrival_delay.append(self.current_time - priority_flight.scheduled_time)
                         runway.assignFlight(priority_flight, self.current_time)
                         self.stats.landing(priority_flight, self.current_time)
                         self.landing_size -= 1
@@ -137,9 +134,8 @@ class Airport:
                     if len(self.takeOffQueue) > 0:
                         next_departure = self.takeOffQueue.pop(0)
                         print(next_departure)
-                        self.stats.departure_delay.append(self.current_time - next_departure.scheduled_time)
                         runway.assignFlight(next_departure, self.current_time)
-                        self.stats.takeoff(priority_flight, self.current_time)
+                        self.stats.takeoff(next_departure, self.current_time)
                         self.take_off_size -= 1
 
 
@@ -151,7 +147,7 @@ class Airport:
         f.write(f"Outbound Flow Rate: {self.outboundFlowRate} \n")
         f.write(f"Number of runways: {len(self.runways)} \n")
         f.write("\n")
-        f.write(f"Maximum Size of Take-off queue: {self.stats.maxTakeoff}\n")
+        f.write(f"Maximum Size of Take-off queue: {self.stats.maxTakeOff}\n")
         f.write(f"Average wait time to depart: {self.stats.calcAvgWaitTakeoff()}\n")
         f.write(f"Maximum delay for departures: {self.stats.maxDelayTakeoff}\n")
         f.write(f"Average delay for departures: {self.stats.calcAvgDelayTakeoff()}\n")
