@@ -1,6 +1,6 @@
 import datetime
 
-class Statistics:
+class Stats:
     def __init__(self):
         self.maxTakeOff = 0
         self.maxLanding = 0
@@ -11,22 +11,31 @@ class Statistics:
         self.totalWaitTakeoff = 0
         self.avgWaitLanding = 0
         self.totalWaitLanding = 0
-        self.maxDelayTakeOff = 0
+        self.maxDelayTakeoff = 0
         self.maxDelayLanding = 0
         self.totalDelayTakeoff = 0
         self.totalDelayLanding = 0
     
     def calcAvgWaitTakeoff(self):
-        return self.totalWaitTakeoff / self.totalTakeoff
+        if self.totalTakeoff != 0:
+            return self.totalWaitTakeoff / self.totalTakeoff
+        return 0
+        
     
     def calcAvgWaitLanding(self):
-        return self.totalWaitLanding / self.totalLanding
+        if self.totalLanding != 0:
+            return self.totalWaitLanding / self.totalLanding
+        return 0
     
     def calcAvgDelayTakeoff(self):
-        return self.totalDelayTakeoff / self.totalTakeoff
+        if self.totalTakeoff != 0:
+            return self.totalDelayTakeoff / self.totalTakeoff
+        return 0
     
     def calcAvgDelayLanding(self):
-        return self.totalDelayLanding / self.totalLanding
+        if self.totalLanding != 0:
+            return self.totalDelayLanding / self.totalLanding
+        return 0
     
     def takeoff(self, plane, current_time: datetime.datetime):
         self.totalTakeoff += 1

@@ -137,7 +137,6 @@ class Airport:
 
     
     def generateReport(self):
-        print(f"The new report has been saved to {os.getcwd()}")
         f = open(createFile(), "w")
         f.write("Report:\n")
         f.write(f"Inbound Flow Rate: {self.inboundFlowRate} \n")
