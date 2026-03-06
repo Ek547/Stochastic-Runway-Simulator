@@ -184,7 +184,7 @@ class Airport:
         f = open("myReport.csv", "a", newline='')
         landing, takeoff, mixed = self.getRunwayInfo()
         w = csv.writer(f, quoting=csv.QUOTE_ALL)
-        list1 = [self.outboundFlowRate, len(self.runways), self.stats.maxTakeOff, self.stats.calcAvgWaitTakeoff(), self.stats.maxDelayTakeoff, self.stats.calcAvgDelayTakeoff(), self.stats.maxLanding, self.stats.calcAvgWaitLanding(), self.stats.maxDelayLanding, self.stats.calcAvgDelayLanding(), landing, takeoff, mixed, self.stats.cancelled, self.stats.diverted]
+        list1 = [self.inboundFlowRate, self.outboundFlowRate, len(self.runways), self.stats.maxTakeOff, self.stats.calcAvgWaitTakeoff(), self.stats.maxDelayTakeoff, self.stats.calcAvgDelayTakeoff(), self.stats.maxLanding, self.stats.calcAvgWaitLanding(), self.stats.maxDelayLanding, self.stats.calcAvgDelayLanding(), landing, takeoff, mixed, self.stats.cancelled, self.stats.diverted]
         w.writerow(list1)
         f.close()
 
