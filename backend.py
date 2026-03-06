@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 import random
 import flight
-from enums import FlightType
+from enums import FlightType, EmergencyStatus
 
 class holding_object:
     def __init__(self,f,t):
@@ -77,6 +77,13 @@ class upcoming_flights:
                         destination = home_airport
                         
                         new_flight = flight.Flight(ident, origin, destination, sched_time, FlightType.ARRIVAL)
+                        a = random.randint(1, 212)
+                        b = random.randint(1, 2000)
+                        if a == 1:
+                            new_flight.status = EmergencyStatus.PASSENGER_HEALTH
+                        else:
+                            if b == 1:
+                                new_flight.status = EmergencyStatus.MECHANICAL_FAILURE
                         self.arrivals.append(new_flight)
 
                 # Generate the outbound flights (Departures)
