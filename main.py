@@ -3,10 +3,11 @@ from airport import Airport
 import datetime
 
 def main():
-    my_airport = Airport(15, 15, 2,datetime.datetime.now())
+    my_airport = Airport(60, 60, 2,datetime.datetime.now())
+    print()
     # The tick() method represents 1 minute of airport time.
     # To make 5 airport minutes pass in 1 real-life second we set the delay to 0.2 seconds (1 second / 5 ticks = 0.2)
-    SECONDS_PER_TICK = 0.2 
+    SECONDS_PER_TICK = 0 
     
     simulation_running = True
     minutes_passed = 0
@@ -31,3 +32,5 @@ def main():
             print("\n24-hour simulation complete!")
             my_airport.generateReport()
             simulation_running = False
+if __name__ == "__main__":
+    main()

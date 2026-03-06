@@ -30,4 +30,5 @@ class AircraftLocation(Enum):
      TAKING_OFF = "taking_off"
      DEPARTED   = "departed"
      DIVERTED   = "diverted"
+     CANCELLED   = "cancelled"
      NONE       = None
