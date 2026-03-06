@@ -43,6 +43,8 @@ class Runway:
             return True
         return False
     
+    #merged the 2 free functions
+
     def free(self,current_time):
         if self.vacant_time ==None:
             return False

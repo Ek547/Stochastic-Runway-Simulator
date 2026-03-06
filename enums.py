@@ -5,6 +5,7 @@ class EmergencyStatus(Enum):
      LOW_FUEL = 2
      MECHANICAL_FAILURE = 3
      PASSENGER_HEALTH = 4
+     
 class FlightType(Enum):
      ARRIVAL = 1
      DEPARTURE = 2
