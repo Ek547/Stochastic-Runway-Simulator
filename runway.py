@@ -1,5 +1,11 @@
+<<<<<<< Updated upstream
 from enums import RunwayMode, RunwayStatus
 
+=======
+from enums import RunwayMode, RunwayStatus,AircraftLocation
+from datetime import datetime
+import random
+>>>>>>> Stashed changes
 #Tempate/placeholder
 class Runway:
     def __init__(self, number: int, length: int, bearing: int, mode: RunwayMode, status: RunwayStatus):
@@ -33,5 +39,21 @@ class Runway:
     def assignFlight(self, f):
         if self.isAvailable():
             self.allocatedFlight = f
+<<<<<<< Updated upstream
             return True
         return False
+=======
+            self.vacant_time = t + datetime.timedelta(seconds = random.uniform(45,90))
+            f.location = AircraftLocation.LANDING
+            return True
+        return False
+    
+    def free(self,current_time):
+        if current_time >= self.vacant_time:
+            self.allocatedFlight.location = AircraftLocation.LANDED
+            self.allocatedFlight = None
+            self.vacant_time = None
+            return True
+        return False
+    
+>>>>>>> Stashed changes

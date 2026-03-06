@@ -19,3 +19,14 @@ class RunwayStatus(Enum):
     INSPECTION = 2
     SNOW_CLEARANCE = 3
     CLOSED = 4
+
+class AircraftLocation(Enum):
+     HOLDING    = "holding"
+     LANDING    = "landing"
+     LANDED     = "landed"
+     TAXIING    = "taxiing"
+     TAKEOFF_Q  = "takeoff_queue"
+     TAKING_OFF = "taking_off"
+     DEPARTED   = "departed"
+     DIVERTED   = "diverted"
+     NONE       = None
