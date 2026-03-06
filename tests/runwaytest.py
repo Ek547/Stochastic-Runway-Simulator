@@ -75,7 +75,38 @@ class TestRunwayAssignFree(unittest.TestCase):
         self.assertEqual(rwy.allocatedFlight, flight)
         self.assertIsNotNone(rwy.vacant_time)
 
+    def test_assign_flight_failure(self):
+        rwy = make_runway()
+        flight1 = make_flight()
+        flight2 = make_flight()
+        current_time = datetime.now()
+        rwy.assignFlight(flight1, current_time)
+        result = rwy.assignFlight(flight2, current_time)
+        self.assertFalse(result)
+        self.assertEqual(rwy.allocatedFlight, flight1)
 
+    def test_free_runway_success(self):
+        rwy = make_runway()
+        flight = make_flight()
+        current_time = datetime.now()
+        rwy.assignFlight(flight, current_time)
+        future_time = current_time + timedelta(seconds=100)
+        result = rwy.free(future_time)
+        self.assertTrue(result)
+        self.assertIsNone(rwy.allocatedFlight)
+        self.assertIsNone(rwy.vacant_time)
     
+    def test_free_runway_failure(self):
+        rwy = make_runway()
+        flight = make_flight()
+        current_time = datetime.now()
+        rwy.assignFlight(flight, current_time)
+        past_time = current_time + timedelta(seconds=30)
+        result = rwy.free(past_time)
+        self.assertFalse(result)
+        self.assertEqual(rwy.allocatedFlight, flight)
+        self.assertIsNotNone(rwy.vacant_time)
+
+
 if __name__ == '__main__':
     unittest.main()
