@@ -172,14 +172,13 @@ class Airport:
         print(f"The new report has been saved to {os.getcwd()}")
     
     def generateCompareReport(self):
-        f = open("myReport.csv", "w", newline='')
-        landing, takeoff, mixed = self.getRunwayInfo()
-        w = csv.writer(f, quoting=csv.QUOTE_ALL)
-        list1 = ["Inbound Flow Rate", "Outbound Flow Rate", "Number of Runways", "Maximum size of Take-off queue", "Average departure wait time", "Maximum delay for departures","Average delay for departures", "Maximum Size of Holding Pattern","Average hold time", "Maximum delay for arrivals","Average delay for arrivals", "Number of landing runways","Number of take-off runways","Number of mixed-mode runways", "Maximum number of cancelled planes","Maximum number of diverted planes"]
-        w.writerow(list1)
-        list2 = [self.inboundFlowRate, self.outboundFlowRate, len(self.runways), self.stats.maxTakeOff, self.stats.calcAvgWaitTakeoff(), self.stats.maxDelayTakeoff, self.stats.calcAvgDelayTakeoff(), self.stats.maxLanding, self.stats.calcAvgWaitLanding(), self.stats.maxDelayLanding, self.stats.calcAvgDelayLanding(), landing, takeoff, mixed, self.stats.cancelled, self.stats.diverted]
-        w.writerow(list2)
-        f.close()
+        if not os.path.exists("myReport.csv"):
+            f = open("myReport.csv", "w", newline='')
+            w = csv.writer(f, quoting=csv.QUOTE_ALL)
+            list1 = ["Inbound Flow Rate", "Outbound Flow Rate", "Number of Runways", "Maximum size of Take-off queue", "Average departure wait time", "Maximum delay for departures","Average delay for departures", "Maximum Size of Holding Pattern","Average hold time", "Maximum delay for arrivals","Average delay for arrivals", "Number of landing runways","Number of take-off runways","Number of mixed-mode runways", "Maximum number of cancelled planes","Maximum number of diverted planes"]
+            w.writerow(list1)
+            f.close()
+        self.addCompareReport() 
     
     def addCompareReport(self):
         f = open("myReport.csv", "a", newline='')
