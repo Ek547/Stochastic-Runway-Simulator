@@ -43,15 +43,12 @@ class Runway:
             return True
         return False
     
+    #merged the 2 free functions
+
     def free(self,current_time):
         if current_time >= self.vacant_time:
             self.allocatedFlight.location = AircraftLocation.LANDED
             self.vacant_time = t + datetime.timedelta(seconds = random.uniform(45,90))
-            return True
-        return False
-    
-    def free(self,current_time):
-        if current_time >= self.vacant_time:
             self.allocatedFlight = None
             self.vacant_time = None
             return True
