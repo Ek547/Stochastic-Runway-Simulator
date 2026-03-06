@@ -20,10 +20,10 @@ class Airport:
         self.maxLanding = 0
         self.cancelled = 0
         self.diverted = 0
-        self.current_time = 0         # Added for the clock
-        self.master_schedule = []     # Added for arrival generation
+        #self.current_time = 0         # Added for the clock
+        #self.master_schedule = []     # Added for arrival generation
 
-        self.store = upcoming_flights(inboundRate,outboundRate,)
+        self.store = upcoming_flights(inboundRate,outboundRate,start_time,24)
         self.current_time = start_time
 
     def createRunways(self, numRunways: int):
@@ -41,14 +41,16 @@ class Airport:
         else:
             print(f"Error: Runway {runway_index} does not exist.")
             
+    #Adjusts the hourly inbound flow of planes.   
     def set_inbound_flow_rate(self, new_rate):
-        """Adjusts the hourly inbound flow of planes."""
         self.inboundFlowRate = new_rate
+        self.store = upcoming_flights(self.inboundFlowRate,self.outboundFlowRate,self.current_time,24)
         print(f"Inbound flow rate updated to {self.inboundFlowRate} planes per hour.")
-
+        
+    #Adjusts the hourly outbound flow of planes.
     def set_outbound_flow_rate(self, new_rate):
-        """Adjusts the hourly outbound flow of planes."""
         self.outboundFlowRate = new_rate
+        self.store = upcoming_flights(self.inboundFlowRate,self.outboundFlowRate,self.current_time,24)
         print(f"Outbound flow rate updated to {self.outboundFlowRate} planes per hour.")
 
     #Changes the status of a specific runway (e.g., to simulate snow/failure).
@@ -75,6 +77,7 @@ class Airport:
     
     def tick(self):
         self.current_time = self.current_time + datetime.timedelta(minutes=1)
+        self.free_runways()#free all empty runways
         self.processArrivals()
         self.processDepartures()
         if self.maxLanding < self.landing_size:
@@ -91,7 +94,7 @@ class Airport:
                 self.landing_size -= 1
         #process take-ooff queue
         for plane in list(self.takeOffQueue):
-            expected_wait = plane.getWaitTime()
+            expected_wait = plane.getWaitTime(self.current_time)
             # Cancel if the flight is delayed more than 60 minutes 
             if expected_wait > 60:
                 self.takeOffQueue.remove(plane)
@@ -109,25 +112,25 @@ class Airport:
                     
                     if land_score > take_off_score and len(self.holdingPattern) > 0:
                         priority_flight = self.holdingPattern.pop(0) 
-                        runway.assignFlight(priority_flight)
+                        runway.assignFlight(priority_flight, self.current_time)
                         self.landing_size -= 1
                     elif len(self.takeOffQueue) > 0:
                         next_departure = self.takeOffQueue.pop(0)
-                        runway.assignFlight(next_departure)
+                        runway.assignFlight(next_departure, self.current_time)
                         self.take_off_size -= 1
                         
                 # landing only runway mode
                 elif runway.mode == RunwayMode.LANDING_ONLY:
                     if len(self.holdingPattern) > 0:
                         priority_flight = self.holdingPattern.pop(0)
-                        runway.assignFlight(priority_flight)
+                        runway.assignFlight(priority_flight, self.current_time)
                         self.landing_size -= 1
                         
                 # take-off only runway mode
                 elif runway.mode == RunwayMode.TAKE_OFF_ONLY:
                     if len(self.takeOffQueue) > 0:
                         next_departure = self.takeOffQueue.pop(0)
-                        runway.assignFlight(next_departure)
+                        runway.assignFlight(next_departure, self.current_time)
                         self.take_off_size -= 1
 
 
@@ -188,13 +191,28 @@ class Airport:
         while self.store.check_departure_time() <= self.current_time:
             new = self.store.get_next_departure()
         print("Departures processing")
-        
+
+    
+    # Formula: Total Expected Delay + Weighted Inverse of Fuel Left   
     def calculateLandingScore(self):
-        return 0
+        total_score = 0
+        for plane in self.holdingPattern:
+            delay = plane.getWaitTime(self.current_time)
+            if delay is not None:
+                total_score += delay
+            if plane.fuel_litres > 0:
+                total_score += (100.0 / plane.fuel_litres) # Fuel Penalty
+        return total_score
 
+    
+    # Formula: Total Expected Delay of Queue       
     def calculateTakeOffScore(self):
-        return 0
-
+        total_score = 0
+        for plane in self.takeOffQueue:
+            delay = plane.getWaitTime(self.current_time)
+            if delay is not None:
+                total_score += delay
+        return total_score
 
 
     def add_to_landing(self, flight):
@@ -247,7 +265,12 @@ class Airport:
                 mixed += 1
         return landing, takeoff, mixed
 
-        
+    def free_runways(self):
+        for i in range(len(self.runways)):
+            self.runways[i].free(self.current_time)
+
+
+
 def createFile():
     i = 1
     str = "report.txt"

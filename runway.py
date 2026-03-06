@@ -1,14 +1,9 @@
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
-from enums import RunwayMode, RunwayStatus
 
-=======
-=======
->>>>>>> Stashed changes
+
 from enums import RunwayMode, RunwayStatus,AircraftLocation
 from datetime import datetime
 import random
->>>>>>> Stashed changes
+
 #Tempate/placeholder
 class Runway:
     def __init__(self, number: int, length: int, bearing: int, mode: RunwayMode, status: RunwayStatus):
@@ -17,7 +12,8 @@ class Runway:
         self.bearing = bearing #String from 01 - 36 (amount in degrees / 10)
         self.mode = mode #[Landing, Take-Off, Mixed Mode],
         self.status = status #[Available, Runway Inspection, Snow Clearance, Equipment Failure].
-        self.allocatedFlight = None
+        self.allocatedFlight = None #flight object
+        self.vacant_time = None #time that the runway will become vacant: uniform between 45-90 seconds
     
     #Returns True if no plane on it
     def isAvailable(self):
@@ -29,7 +25,7 @@ class Runway:
     def setMode(self, m: RunwayMode):
         self.mode = m
     
-    def setStatus(self. s):
+    def setStatus(self, s):
         self.status = s
     
     def getMode(self):
@@ -39,13 +35,9 @@ class Runway:
         return self.status
     
     #Add a flight to the runway if the runway has no plane on it
-    def assignFlight(self, f):
+    def assignFlight(self, f,t):
         if self.isAvailable():
             self.allocatedFlight = f
-<<<<<<< Updated upstream
-            return True
-        return False
-=======
             self.vacant_time = t + datetime.timedelta(seconds = random.uniform(45,90))
             f.location = AircraftLocation.LANDING
             return True
@@ -54,9 +46,13 @@ class Runway:
     def free(self,current_time):
         if current_time >= self.vacant_time:
             self.allocatedFlight.location = AircraftLocation.LANDED
+            self.vacant_time = t + datetime.timedelta(seconds = random.uniform(45,90))
+            return True
+        return False
+    
+    def free(self,current_time):
+        if current_time >= self.vacant_time:
             self.allocatedFlight = None
             self.vacant_time = None
             return True
         return False
-    
->>>>>>> Stashed changes
