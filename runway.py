@@ -1,7 +1,10 @@
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
 from enums import RunwayMode, RunwayStatus
 
 =======
+=======
+>>>>>>> Stashed changes
 from enums import RunwayMode, RunwayStatus,AircraftLocation
 from datetime import datetime
 import random
