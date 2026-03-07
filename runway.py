@@ -1,7 +1,7 @@
 
 
 from enums import RunwayMode, RunwayStatus,AircraftLocation
-from datetime import datetime
+from datetime import datetime, timedelta
 import random
 
 #Tempate/placeholder
@@ -38,21 +38,20 @@ class Runway:
     def assignFlight(self, f,t):
         if self.isAvailable():
             self.allocatedFlight = f
-            self.vacant_time = t + datetime.timedelta(seconds = random.uniform(45,90))
+            self.vacant_time = t + timedelta(seconds = random.uniform(45,90))
             f.location = AircraftLocation.LANDING
             return True
         return False
     
+    #merged the 2 free functions
+
     def free(self,current_time):
+        if self.vacant_time ==None:
+            return False
         if current_time >= self.vacant_time:
             self.allocatedFlight.location = AircraftLocation.LANDED
-            self.vacant_time = t + datetime.timedelta(seconds = random.uniform(45,90))
+            self.allocatedFlight = None #flight object
+            self.vacant_time = None #time that the runway will become vacant: uniform between 45-90 seconds
             return True
         return False
     
-    def free(self,current_time):
-        if current_time >= self.vacant_time:
-            self.allocatedFlight = None
-            self.vacant_time = None
-            return True
-        return False

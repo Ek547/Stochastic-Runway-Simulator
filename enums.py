@@ -5,6 +5,7 @@ class EmergencyStatus(Enum):
      LOW_FUEL = 2
      MECHANICAL_FAILURE = 3
      PASSENGER_HEALTH = 4
+     
 class FlightType(Enum):
      ARRIVAL = 1
      DEPARTURE = 2
@@ -29,4 +30,5 @@ class AircraftLocation(Enum):
      TAKING_OFF = "taking_off"
      DEPARTED   = "departed"
      DIVERTED   = "diverted"
+     CANCELLED   = "cancelled"
      NONE       = None

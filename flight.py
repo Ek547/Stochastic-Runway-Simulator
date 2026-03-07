@@ -6,7 +6,7 @@ from enums import EmergencyStatus, FlightType, AircraftLocation
 #placeholder/template
 class Flight:
     # Can't do type hints for out custom classes, like flightype due to code ordering. Might be worth using an enums.py
-    def __init__(self, ident: str, origin: str, destination: str, scheduled_time:datetime.datetime, flight_type: FlightType):
+     def __init__(self, ident: str, origin: str, destination: str, scheduled_time:datetime.datetime, flight_type: FlightType):
         self.ident = ident
         self.origin = origin
         self.destination = destination
@@ -20,11 +20,11 @@ class Flight:
 
 
         
-    def __repr__(self):
+     def __repr__(self):
         return f"[{self.flight_type}] {self.ident}: {self.origin} -> {self.destination} @ {self.scheduled_time} fuel:{self.fuel_litres}\n"
         
     #Calculates how long the plane has been waiting in minutes.
-    def getWaitTime(self, current_time: datetime.datetime):
+     def getWaitTime(self, current_time: datetime.datetime):
         if self.actual_time is not None:
             # Calculate the difference between now and when the plane was generated
             delay = current_time - self.actual_time     
@@ -32,13 +32,18 @@ class Flight:
             return delay.total_seconds() / 60.0
         return 0
 
-    def consumeFuel(self):
+     def consumeFuel(self):
         self.fuel_litres -= 1
     
-    def isEmergency(self):
+     def isEmergency(self):
          if self.status == EmergencyStatus.NONE:
               return False
          return True
+     
+     def cancel(self):
+        self.location = AircraftLocation.CANCELLED
+     def divert(self):
+        self.location = AircraftLocation.DIVERTED
     
 def getRandomTime(time: datetime.datetime):
      displacement = random.normal(0, 5)

@@ -6,12 +6,8 @@ from frontend.ui.dashboard import Dashboard
 from frontend.ui.theme import BG_ROOT
 
 def main():
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
     my_airport = Airport(15, 15, 2,datetime.datetime.now())
-=======
-=======
->>>>>>> Stashed changes
+
     root = tk.Tk()
     root.title("Airport Traffic Simulator")
     root.geometry("1200x750")
@@ -22,12 +18,10 @@ def main():
     Dashboard(root).grid(row=0, column=0, sticky="nsew")
     root.mainloop()
 
-    my_airport = Airport(60, 60, 2,datetime.datetime.now())
-    print()
->>>>>>> Stashed changes
+
     # The tick() method represents 1 minute of airport time.
     # To make 5 airport minutes pass in 1 real-life second we set the delay to 0.2 seconds (1 second / 5 ticks = 0.2)
-    SECONDS_PER_TICK = 0.2 
+    SECONDS_PER_TICK = 0 
     
     simulation_running = True
     minutes_passed = 0
@@ -52,3 +46,7 @@ def main():
             print("\n24-hour simulation complete!")
             my_airport.generateReport()
             simulation_running = False
+            for air in my_airport.holdingPattern:
+                print(air)
+if __name__ == "__main__":
+    main()
