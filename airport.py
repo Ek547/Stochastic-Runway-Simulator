@@ -249,26 +249,6 @@ class Airport:
                 total_score += delay
         return total_score
 
-
-    # def add_to_landing(self, flight):
-    #     if self.landing_queue == None:
-    #         landing_queue = holding_object(flight,flight.actual_time)
-    #         self.landing_size =1
-    #         return True
-    #     else:
-    #         temp = landing_queue
-    #         while temp.next != None:
-    #             if temp.flight.status != EmergencyStatus.NONE:
-    #                 temp  = temp.next
-    #             elif temp.flight.estimated_Arrival_time - datetime.timedelta(minutes=temp.flight.fuel_level) < 
-    #                 pass#insert into queue here
-    #                 flight.location= AircraftLocation.HOLDING
-    #                 self.landing_size+=1
-    #                 return False
-
-    #         temp.next = holding_object(flight,flight.actualtime)
-    #         self.landing_size+=1
-    #         return True
     
     def land(self):
         if self.holdingPattern == None:
@@ -279,13 +259,6 @@ class Airport:
             self.landing_size -=1
             self.assign_runway(plane)
 
-    def assign_runway_L(self,flight: holding_object):
-        i =0
-        while i < len(self.runways) and (self.runways[i].isAvailable() ==False or self.runways[i].getmode() != RunwayMode.TAKE_OFF_ONLY):
-           i+=1
-        if i<len(self.runways):
-           self.runways[i].assignflight(flight.plane)
-           print(self.runways[i].number)
 
     def getRunwayInfo(self):
         landing = 0
