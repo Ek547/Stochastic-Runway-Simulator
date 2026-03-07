@@ -59,6 +59,3 @@
 
     this class has 2 methods:
         generate(time): this method generates an aircraft it uses random data from our enum classa and creats an aircraft ovject
-                    
-    
-

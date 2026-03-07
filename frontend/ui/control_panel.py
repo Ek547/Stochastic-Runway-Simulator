@@ -2,8 +2,8 @@ import csv
 import os
 import tkinter as tk
 from tkinter import ttk, filedialog
-from ui.theme import *
-from simulation.models import RunwayMode, RunwayStatus
+from frontend.ui.theme import *
+from frontend.simulation.models import RunwayMode, RunwayStatus
 
 
 class ControlPanel(tk.Frame):
