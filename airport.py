@@ -230,6 +230,7 @@ class Airport:
             self.holdingPattern.append(new)
             print("New arrival:", new)
             new_arrival = True
+            self.stats.planes_in_system +=1
             self.landing_size += 1
         if new_arrival:
             self.holdingPattern.sort(key=lambda p: (
@@ -245,6 +246,8 @@ class Airport:
             self.takeOffQueue.append(new)
             print("New departure:", new)
             self.take_off_size += 1
+            self.stats.planes_in_system +=1
+
         print("Departures processing")
 
     
@@ -295,7 +298,9 @@ class Airport:
 
     def free_runways(self):
         for i in range(len(self.runways)):
-            self.runways[i].free(self.current_time)
+            if self.runways[i].free(self.current_time):
+                self.stats.planes_in_system -=1
+
 
 
 
