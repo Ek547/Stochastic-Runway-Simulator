@@ -15,6 +15,7 @@ class Stats:
         self.maxDelayLanding = 0
         self.totalDelayTakeoff = 0
         self.totalDelayLanding = 0
+        self.planes_in_system = 0
     
     def calcAvgWaitTakeoff(self):
         if self.totalTakeoff != 0:
