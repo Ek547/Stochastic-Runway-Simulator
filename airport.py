@@ -44,9 +44,17 @@ class Airport:
 
         if 0 <= runway_index < len(self.runways):
             self.runways[runway_index].setMode(new_mode)
+            if self.on_runway_changed:
+                self.on_runway_changed(self.runways[runway_index])
             print(f"Runway {runway_index} mode changed to {new_mode.name}")
         else:
             print(f"Error: Runway {runway_index} does not exist.")
+
+    def remove_runway(self):
+        if len(self.runways) > 1:
+            rwy = self.runways.pop()
+            if self.on_runway_changed:
+                self.on_runway_changed(rwy)
             
     #Adjusts the hourly inbound flow of planes.   
     def set_inbound_flow_rate(self, new_rate):
@@ -64,6 +72,8 @@ class Airport:
     def change_runway_status(self, runway_index, new_status):
         if 0 <= runway_index < len(self.runways):
             self.runways[runway_index].status = new_status
+            if self.on_runway_changed:
+                self.on_runway_changed(self.runways[runway_index])
             print(f"Runway {runway_index} status changed to {new_status.name}")
         else:
             print(f"Error: Runway {runway_index} does not exist.")
@@ -74,6 +84,8 @@ class Airport:
             new_id = len(self.runways)
             new_runway = r.Runway(new_id, 2500, "09", RunwayMode.MIXED_MODE, RunwayStatus.AVAILABLE)
             self.runways.append(new_runway)
+            if self.on_runway_changed:
+                self.on_runway_changed(new_runway)
             print(f"Runway {new_id} added to the airport. Total runways: {len(self.runways)}")
         else:
             print("Error: Maximum capacity of 10 runways reached.")
