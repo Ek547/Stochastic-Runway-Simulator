@@ -6,6 +6,9 @@ from ui.stats_panel       import StatsPanel
 from ui.simulation_canvas import SimulationCanvas
 from ui.control_panel     import ControlPanel
 from simulation.engine    import SimulationEngine
+from airport import Airport
+from datetime import datetime
+
 
 TICK_MS = 50            
 
@@ -16,7 +19,7 @@ class Dashboard(tk.Frame):
 
     def __init__(self, parent, **kwargs):
         super().__init__(parent, bg=BG_ROOT, **kwargs)
-        self._engine   = SimulationEngine()
+        self._engine   = Airport(60,60,3,datetime.now())
         self._running  = False
         self._last_t   = time.time()
         self._after_id = None

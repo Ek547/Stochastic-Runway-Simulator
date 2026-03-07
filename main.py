@@ -1,10 +1,24 @@
 import time
 from airport import Airport
 import datetime
+import tkinter as tk
+from frontend.ui.dashboard import Dashboard
+from frontend.ui.theme import BG_ROOT
 
 def main():
-    my_airport = Airport(60, 60, 2,datetime.datetime.now())
-    print()
+    my_airport = Airport(15, 15, 2,datetime.datetime.now())
+
+    root = tk.Tk()
+    root.title("Airport Traffic Simulator")
+    root.geometry("1200x750")
+    root.minsize(960, 620)
+    root.configure(bg=BG_ROOT)
+    root.rowconfigure(0, weight=1)
+    root.columnconfigure(0, weight=1)
+    Dashboard(root).grid(row=0, column=0, sticky="nsew")
+    root.mainloop()
+
+
     # The tick() method represents 1 minute of airport time.
     # To make 5 airport minutes pass in 1 real-life second we set the delay to 0.2 seconds (1 second / 5 ticks = 0.2)
     SECONDS_PER_TICK = 0 
