@@ -8,6 +8,8 @@ import datetime
 import os
 import stats
 import csv
+from typing import Callable, Any
+
 
 class Airport:
     def __init__(self, inboundRate: int, outboundRate: int, numRunways: int, start_time : datetime.datetime):
@@ -24,6 +26,12 @@ class Airport:
         #self.stats = stats()
         self.store = upcoming_flights(inboundRate,outboundRate,start_time,24)
         self.current_time = start_time
+
+        self.on_aircraft_added:   Callable[[flight.Flight], None] | None = None
+        self.on_aircraft_removed: Callable[[flight.Flight], None] | None = None
+        self.on_aircraft_state_changed: Callable[[flight.Flight, AircraftLocation], None] | None = None
+        self.on_stats_changed:    Callable[[], None] | None = None
+        self.on_runway_changed:   Callable[[r.Runway], None] | None = None
 
     def createRunways(self, numRunways: int):
         runways = []
