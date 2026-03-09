@@ -1,7 +1,7 @@
 
 #placeholder
 from enums import *
-from backend import holding_object, upcoming_flights,stats
+from backend import holding_object, upcoming_flights
 import flight
 import runway as r
 import datetime
@@ -273,14 +273,14 @@ class Airport:
         return total_score
 
     
-    def land(self):
-        if self.holdingPattern == None:
-            return False
-        else:
-            plane = self.holdingPattern
-            self.holdingPattern = self.holdingPattern.next
-            self.landing_size -=1
-            self.assign_runway(plane)
+    # def land(self):
+    #     if self.holdingPattern == None:
+    #         return False
+    #     else:
+    #         plane = self.holdingPattern
+    #         self.holdingPattern = self.holdingPattern.next
+    #         self.landing_size -=1
+    #         self.assign_runway(plane)
 
 
     def getRunwayInfo(self):

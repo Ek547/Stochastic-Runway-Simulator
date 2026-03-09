@@ -1,6 +1,6 @@
 
 
-from enums import RunwayMode, RunwayStatus,AircraftLocation
+from enums import RunwayMode, RunwayStatus,AircraftLocation,FlightType
 from datetime import datetime, timedelta
 import random
 
@@ -49,7 +49,10 @@ class Runway:
         if self.vacant_time ==None:
             return False
         if current_time >= self.vacant_time:
-            self.allocatedFlight.location = AircraftLocation.LANDED
+            if self.allocatedFlight.flight_type == FlightType.ARRIVAL:
+                self.allocatedFlight.location = AircraftLocation.LANDED
+            else:
+                self.allocatedFlight.location = AircraftLocation.DEPARTED
             self.allocatedFlight = None #flight object
             self.vacant_time = None #time that the runway will become vacant: uniform between 45-90 seconds
             return True

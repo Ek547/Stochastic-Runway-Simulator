@@ -333,30 +333,31 @@ class ControlPanel(tk.Frame):
     def _download_metrics(self):
         if not self.engine:
             return
-        path = filedialog.asksaveasfilename(
-            defaultextension=".csv",
-            filetypes=[("CSV files", "*.csv")],
-            title="Save Metrics",
-            initialfile="airport_metrics.csv",
-        )
-        if not path:
-            return
-        s = self.engine.stats
-        rows = [
-            ["Metric", "Value"],
-            ["Aircraft in System", s["in_system"]],
-            ["In Holding",         s["holding"]],
-            ["In Takeoff Queue",   s["takeoff_queue"]],
-            ["Diversions",         s["diversions"]],
-            ["Cancellations",      s["cancellations"]],
-            ["Total Landed",       s["total_landed"]],
-            ["Total Departed",     s["total_departed"]],
-            ["Max Delay (min)",    s["max_delay"]],
-            ["Avg Delay (min)",    s["avg_delay"]],
-            ["Avg Wait (min)",     s["avg_wait"]],
-        ]
-        with open(path, "w", newline="") as fh:
-            csv.writer(fh).writerows(rows)
+        # path = filedialog.asksaveasfilename(
+        #     defaultextension=".csv",
+        #     filetypes=[("CSV files", "*.csv")],
+        #     title="Save Metrics",
+        #     initialfile="airport_metrics.csv",
+        # )
+        # if not path:
+        #     return
+        # s = self.engine.stats
+        # rows = [
+        #     ["Metric", "Value"],
+        #     ["Aircraft in System", s["in_system"]],
+        #     ["In Holding",         s["holding"]],
+        #     ["In Takeoff Queue",   s["takeoff_queue"]],
+        #     ["Diversions",         s["diversions"]],
+        #     ["Cancellations",      s["cancellations"]],
+        #     ["Total Landed",       s["total_landed"]],
+        #     ["Total Departed",     s["total_departed"]],
+        #     ["Max Delay (min)",    s["max_delay"]],
+        #     ["Avg Delay (min)",    s["avg_delay"]],
+        #     ["Avg Wait (min)",     s["avg_wait"]],
+        # ]
+        # with open(path, "w", newline="") as fh:
+        #     csv.writer(fh).writerows(rows)
+        self.engine.generateReport()
 
                                                                                  
 

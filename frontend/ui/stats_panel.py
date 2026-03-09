@@ -1,6 +1,6 @@
                                         
 import tkinter as tk
-from ui.theme import *
+from frontend.ui.theme import *
 
 class StatsPanel(tk.Frame):
     STATS = [
@@ -36,11 +36,11 @@ class StatsPanel(tk.Frame):
 
     def update_stats(self, stats: dict):
         mapping = {
-            "Aircraft in System": stats.get("in_system", 0),
-            "In Holding":         stats.get("holding", 0),
-            "In Takeoff Queue":   stats.get("takeoff_queue", 0),
-            "Diversions":         stats.get("diversions", 0),
-            "Cancellations":      stats.get("cancellations", 0),
+            "Aircraft in System": stats.planes_in_system,
+            "In Holding":         stats.holding,
+            "In Takeoff Queue":   stats.takeoff,
+            "Diversions":         stats.diverted,
+            "Cancellations":      stats.cancelled,
         }
         for label, val in mapping.items():
             if label in self._vars:
