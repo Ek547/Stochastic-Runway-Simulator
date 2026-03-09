@@ -3,11 +3,6 @@ import random
 import flight
 from enums import FlightType, EmergencyStatus
 
-class holding_object:
-    def __init__(self,f,t):
-        self.plane = f
-        self.time = t
-        self.next = None
 
 class upcoming_flights:
     def __init__(self,inbound,outbound,start,num_hours):

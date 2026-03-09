@@ -1,7 +1,7 @@
 
 #placeholder
 from enums import *
-from backend import holding_object, upcoming_flights
+from backend import upcoming_flights
 import flight
 import runway as r
 import datetime

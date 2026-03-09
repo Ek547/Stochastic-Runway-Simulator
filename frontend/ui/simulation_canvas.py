@@ -4,6 +4,7 @@ import os
 import tkinter as tk
 from PIL import Image, ImageTk
 from frontend.ui.theme import *
+from enums import RunwayStatus
 from frontend.simulation.models import Aircraft, AircraftState, Runway
 
 AIRCRAFT_R = 14
@@ -113,8 +114,8 @@ class SimulationCanvas(tk.Frame):
         y = hy2 + 8
         rwy_zones, rwy_label_y = {}, {}
         for i, rwy in enumerate(runways):
-            rwy_zones[rwy.name] = (0, y + 18, W, y + 18 + RUNWAY_H)
-            rwy_label_y[rwy.name] = y
+            rwy_zones[rwy.number] = (0, y + 18, W, y + 18 + RUNWAY_H)
+            rwy_label_y[rwy.number] = y
             y += 18 + RUNWAY_H + RUNWAY_PAD
 
         qy1 = y + 18
@@ -150,20 +151,20 @@ class SimulationCanvas(tk.Frame):
         self._dashed_rect(hx1, hy1 + 26, hx2, hy2)
 
         for rwy in runways:
-            yl = L["rwy_label_y"][rwy.name]
-            rx1, ry1, rx2, ry2 = L["runways"][rwy.name]
+            yl = L["rwy_label_y"][rwy.number]
+            rx1, ry1, rx2, ry2 = L["runways"][rwy.number]
             mid_y = (ry1 + ry2) // 2
 
             mode_text = rwy.mode.value
-            if rwy.status.value != "Available":
+            if rwy.status != RunwayStatus.AVAILABLE:
                 mode_text += f"  [{rwy.status.value}]"
-            c.create_text(4, yl + 2, text=rwy.name, font=FONT_HEADING,
+            c.create_text(4, yl + 2, text=rwy.number, font=FONT_HEADING,
                           fill="#000000", anchor="nw", tags="static")
             c.create_text(W - 4, yl + 2, text=mode_text, font=FONT_SMALL,
                           fill="#000000", anchor="ne", tags="static")
             c.create_rectangle(0, ry1, W, ry2, fill=BG_RUNWAY_SURFACE, outline="", tags="static")
 
-            m = re.search(r"\d+", rwy.name)
+            m = re.search(r"\d+", str(rwy.number))
             n = int(m.group()) if m else 30
             deg1 = (n * 10) % 360 if n <= 36 else n % 360
             deg2 = (deg1 + 180) % 360
@@ -173,7 +174,7 @@ class SimulationCanvas(tk.Frame):
                           fill="#000000", anchor="e", tags="static")
             c.create_line(W // 2, ry1, W // 2, ry2, fill=DIVIDER, width=2, tags="static")
 
-            dot = ACCENT_GREEN if rwy.is_available else (ACCENT_ORANGE if rwy.occupied_by else ACCENT_RED)
+            dot = ACCENT_GREEN if rwy.isAvailable() else (ACCENT_ORANGE if rwy.occupied_by else ACCENT_RED)
             c.create_oval(rx2 - 30, mid_y - 5, rx2 - 20, mid_y + 5,
                           fill=dot, outline="", tags="static")
 

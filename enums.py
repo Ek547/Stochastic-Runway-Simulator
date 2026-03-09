@@ -16,10 +16,10 @@ class RunwayMode(Enum):
     MIXED_MODE = 3
 
 class RunwayStatus(Enum):
-    AVAILABLE = 1
-    INSPECTION = 2
-    SNOW_CLEARANCE = 3
-    CLOSED = 4
+    AVAILABLE = "Available"
+    INSPECTION = "Inspection"
+    SNOW_CLEARANCE = "Snow Clearance"
+    CLOSED = "Closed"
 
 class AircraftLocation(Enum):
      HOLDING    = "holding"

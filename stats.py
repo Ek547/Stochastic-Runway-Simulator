@@ -15,9 +15,10 @@ class Stats:
         self.maxDelayLanding = 0
         self.totalDelayTakeoff = 0
         self.totalDelayLanding = 0
+    
         self.planes_in_system = 0
-        self.holding = 0
-        self.takeoff = 0
+        self.numHolding = 0
+        self.numTakeoff = 0
     
     def calcAvgWaitTakeoff(self):
         if self.totalTakeoff != 0:
@@ -40,6 +41,18 @@ class Stats:
             return round(self.totalDelayLanding / self.totalLanding, 2)
         return 0
     
+
+    def calcAvgDelaySummary(self):
+        if self.totalLanding + self.totalTakeoff != 0:
+            return (self.totalDelayTakeoff+self.totalDelayLanding)/(self.totalLanding + self.totalTakeoff)
+        return 0
+    
+    def calcAvgWaitSummary(self):
+        if self.totalLanding + self.totalTakeoff != 0:
+            return (self.totalWaitTakeoff+self.totalWaitLanding)/(self.totalLanding + self.totalTakeoff)
+        return 0
+
+
     def takeoff(self, plane, current_time: datetime.datetime):
         self.totalTakeoff += 1
         self.totalWaitTakeoff += plane.getWaitTime(current_time)
@@ -61,12 +74,12 @@ class Stats:
         self.totalDelayLanding += delay
 
     def takeoffQueueLength(self, l: int):
-        self.takeoff =l
+        self.numTakeoff =l
         if l > self.maxTakeOff:
             self.maxTakeOff = l
 
     def landingQueueLength(self, l: int):
-        self.holding = l
+        self.numHolding = l
         if l > self.maxLanding:
             self.maxLanding = l
     

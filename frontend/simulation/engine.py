@@ -2,7 +2,7 @@
 
 import random
 from typing import Callable
-from simulation.models import (
+from frontend.simulation.models import (
     Aircraft, AircraftState, Runway, RunwayMode, RunwayStatus,
 )
 

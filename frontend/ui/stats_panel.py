@@ -37,8 +37,8 @@ class StatsPanel(tk.Frame):
     def update_stats(self, stats: dict):
         mapping = {
             "Aircraft in System": stats.planes_in_system,
-            "In Holding":         stats.holding,
-            "In Takeoff Queue":   stats.takeoff,
+            "In Holding":         stats.numHolding,
+            "In Takeoff Queue":   stats.numTakeoff,
             "Diversions":         stats.diverted,
             "Cancellations":      stats.cancelled,
         }

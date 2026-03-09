@@ -239,7 +239,7 @@ class ControlPanel(tk.Frame):
             return
 
         for rwy in self.engine.runways:
-            lbl = tk.Label(f, text=rwy.name, bg=BG_CONTROL, fg=TEXT_PRIMARY,
+            lbl = tk.Label(f, text=rwy.number, bg=BG_CONTROL, fg=TEXT_PRIMARY,
                            font=FONT_HEADING, anchor="w")
             lbl.pack(fill="x", padx=0, pady=(6, 0))
 
@@ -298,11 +298,11 @@ class ControlPanel(tk.Frame):
 
     def _on_inbound_change(self, v=None):
         if self.engine:
-            self.engine.inbound_rate = self._inbound_var.get()
+            self.engine.set_inbound_flow_rate(self._inbound_var.get())
 
     def _on_outbound_change(self, v=None):
         if self.engine:
-            self.engine.outbound_rate = self._outbound_var.get()
+            self.engine.set_inbound_flow_rate(self._outbound_var.get())
 
     def _on_runway_count_change(self, v=None):
         if not self.engine:
@@ -380,11 +380,11 @@ class ControlPanel(tk.Frame):
             self._ac_emergency.set("⚠ EMERGENCY" if ac.is_emergency else "")
 
     def update_metrics(self, stats: dict):
-        self._m_max_delay.set(f"{stats.get('max_delay', 0):.1f} min")
-        self._m_avg_delay.set(f"{stats.get('avg_delay', 0):.1f} min")
-        self._m_avg_wait.set(f"{stats.get('avg_wait', 0):.1f} min")
-        self._m_landed.set(str(stats.get("total_landed", 0)))
-        self._m_departed.set(str(stats.get("total_departed", 0)))
+        self._m_max_delay.set(f"{max(stats.maxDelayTakeoff, stats.maxDelayLanding):.1f} min")
+        self._m_avg_delay.set(f"{stats.calcAvgDelaySummary():.1f} min")
+        self._m_avg_wait.set(f"{stats.calcAvgWaitSummary():.1f} min")
+        self._m_landed.set(str(stats.totalLanding))
+        self._m_departed.set(str(stats.totalTakeoff))
 
     def sync_runway_dropdowns(self):
         """Refresh dropdown values after runway list changes."""
