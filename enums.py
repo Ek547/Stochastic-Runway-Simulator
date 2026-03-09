@@ -11,9 +11,9 @@ class FlightType(Enum):
      DEPARTURE = 2
 
 class RunwayMode(Enum):
-    LANDING_ONLY = 1
-    TAKE_OFF_ONLY = 2
-    MIXED_MODE = 3
+    LANDING_ONLY = "Landing"
+    TAKE_OFF_ONLY = "Take Off"
+    MIXED_MODE = "Mixed"
 
 class RunwayStatus(Enum):
     AVAILABLE = "Available"

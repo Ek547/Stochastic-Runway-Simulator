@@ -19,7 +19,7 @@ class Dashboard(tk.Frame):
 
     def __init__(self, parent, **kwargs):
         super().__init__(parent, bg=BG_ROOT, **kwargs)
-        self._engine   = Airport(60,60,3,datetime.now())
+        self._engine   = Airport(20,20,3,datetime.now())
         self._running  = False
         self._last_t   = time.time()
         self._after_id = None
@@ -142,7 +142,7 @@ class Dashboard(tk.Frame):
 
     def _restart(self):
         self._stop()
-        self._engine  = Airport(60,60,3,datetime.now())
+        self._engine  = Airport(20,20,3,datetime.now())
         self._wire_engine()
         self._sim.engine   = self._engine
         self._ctrl.engine  = self._engine

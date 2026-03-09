@@ -3,7 +3,7 @@ import os
 import tkinter as tk
 from tkinter import ttk, filedialog
 from frontend.ui.theme import *
-from frontend.simulation.models import RunwayMode, RunwayStatus
+from enums import RunwayMode,RunwayStatus
 
 
 class ControlPanel(tk.Frame):
@@ -315,15 +315,15 @@ class ControlPanel(tk.Frame):
         self._rebuild_runway_widgets()
 
     def _on_mode_change(self, rwy, var):
-        from simulation.models import RunwayMode
+        from enums import RunwayMode
         if self.engine:
-            self.engine.set_runway_mode(rwy.name,
+            self.engine.set_runway_mode(rwy.number,
                                          RunwayMode(var.get()))
 
     def _on_status_change(self, rwy, var):
-        from simulation.models import RunwayStatus
+        from enums import RunwayStatus
         if self.engine:
-            self.engine.set_runway_status(rwy.name,
+            self.engine.set_runway_status(rwy.number,
                                            RunwayStatus(var.get()))
 
     def _on_emergency(self):

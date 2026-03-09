@@ -55,7 +55,15 @@ class Airport:
             rwy = self.runways.pop()
             if self.on_runway_changed:
                 self.on_runway_changed(rwy)
-            
+    def set_runway_status(self,num,s):
+        if num < len(self.runways):
+            self.runways[num].setStatus(s)
+    def set_runway_mode(self,num,m):
+        if num < len(self.runways):
+            self.runways[num].setMode(m)
+
+
+
     #Adjusts the hourly inbound flow of planes.   
     def set_inbound_flow_rate(self, new_rate):
         self.inboundFlowRate = new_rate
