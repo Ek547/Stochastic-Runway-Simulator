@@ -138,12 +138,14 @@ class Airport:
                     if land_score > take_off_score and len(self.holdingPattern) > 0:
                         priority_flight = self.holdingPattern.pop(0) 
                         print(priority_flight)
+                        priority_flight.location = AircraftLocation.LANDING
                         runway.assignFlight(priority_flight, self.current_time)
                         self.stats.landing(priority_flight, self.current_time)
                         self.landing_size -= 1
                     elif len(self.takeOffQueue) > 0:
                         next_departure = self.takeOffQueue.pop(0)
                         print(next_departure)
+                        next_departure.location = AircraftLocation.TAKING_OFF
                         runway.assignFlight(next_departure, self.current_time)
                         self.stats.takeoff(next_departure, self.current_time)
                         self.take_off_size -= 1
@@ -153,6 +155,7 @@ class Airport:
                     if len(self.holdingPattern) > 0: 
                         priority_flight = self.holdingPattern.pop(0)
                         print(priority_flight)
+                        priority_flight.location = AircraftLocation.LANDING
                         runway.assignFlight(priority_flight, self.current_time)
                         self.stats.landing(priority_flight, self.current_time)
                         self.landing_size -= 1
@@ -162,6 +165,7 @@ class Airport:
                     if len(self.takeOffQueue) > 0:
                         next_departure = self.takeOffQueue.pop(0)
                         print(next_departure)
+                        next_departure.location = AircraftLocation.TAKING_OFF
                         runway.assignFlight(next_departure, self.current_time)
                         self.stats.takeoff(next_departure, self.current_time)
                         self.take_off_size -= 1
@@ -236,6 +240,7 @@ class Airport:
         while self.store.check_arrival_time() != None and self.store.check_arrival_time() <= self.current_time:
             new = self.store.get_next_arrival()
             self.holdingPattern.append(new)
+            new.location = AircraftLocation.HOLDING
             print("New arrival:", new)
             new_arrival = True
             self.stats.planes_in_system +=1
@@ -251,6 +256,7 @@ class Airport:
     def processDepartures(self):
         while self.store.check_departure_time() != None and self.store.check_departure_time() <= self.current_time:
             new = self.store.get_next_departure()
+            new.location = AircraftLocation.TAKEOFF_Q
             self.takeOffQueue.append(new)
             print("New departure:", new)
             self.take_off_size += 1
