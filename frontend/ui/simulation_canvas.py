@@ -4,7 +4,7 @@ import os
 import tkinter as tk
 from PIL import Image, ImageTk
 from frontend.ui.theme import *
-from enums import RunwayStatus
+from enums import RunwayStatus, EmergencyStatus
 from frontend.simulation.models import Aircraft, AircraftState, Runway
 
 AIRCRAFT_R = 14
@@ -206,22 +206,22 @@ class SimulationCanvas(tk.Frame):
         hold_rx = (hx2 - hx1) // 2 - AIRCRAFT_R - 4
         hold_ry = (hy2 - hy1 - 18) // 2 - AIRCRAFT_R - 2
 
-        acs = list(self.engine.aircraft.values())
-        holding = [a for a in acs if a.state == AircraftState.HOLDING]
+        acs = list(self.engine.arrivals + self.engine.departures)
+        holding = self.engine.holdingPattern
         n = max(1, len(holding))
 
         for i, ac in enumerate(holding):
-            if ac.callsign not in self._hold_angles:
-                self._hold_angles[ac.callsign] = (2 * math.pi / n) * i
-            self._hold_angles[ac.callsign] += (0.6 if ac.is_emergency else 0.25) * dt
-            angle = self._hold_angles[ac.callsign]
+            if ac.ident not in self._hold_angles:
+                self._hold_angles[ac.ident] = (2 * math.pi / n) * i
+            self._hold_angles[ac.ident] += (0.6 if ac.status != EmergencyStatus.NONE else 0.25) * dt
+            angle = self._hold_angles[ac.ident]
             self._draw_ac(ac,
                           hold_cx + hold_rx * math.cos(angle),
                           hold_cy + hold_ry * math.sin(angle),
                           heading=90 + math.degrees(angle))
 
         qx1, qy1, qx2, qy2 = L["queue"]
-        queued = [a for a in acs if a.state == AircraftState.TAKEOFF_Q]
+        queued = self.engine.takeOffQueue
 
         for ac in acs:
             if ac.state == AircraftState.LANDING and ac.assigned_runway in L["runways"]:
@@ -243,27 +243,27 @@ class SimulationCanvas(tk.Frame):
                 self._draw_ac(ac, cx, cy, heading=0)
 
         for cs in list(self._hold_angles):
-            if cs not in {a.callsign for a in acs}:
+            if cs not in {a.ident for a in acs}:
                 del self._hold_angles[cs]
 
     def _draw_ac(self, ac: Aircraft, cx: float, cy: float, heading: float = 0):
         c = self._canvas
-        sel = (ac.callsign == self._selected)
+        sel = (ac.ident == self._selected)
         bind_ids = [c.create_image(cx, cy, image=_plane_cache.get(c, heading, AIRCRAFT_R), tags="aircraft")]
 
         if sel:
             r = AIRCRAFT_R + 2
             bind_ids.append(c.create_oval(cx - r, cy - r, cx + r, cy + r,
                                           outline=ACCENT_BLUE, width=2, tags="aircraft"))
-        bind_ids.append(c.create_text(cx, cy + AIRCRAFT_R + 10, text=ac.callsign,
+        bind_ids.append(c.create_text(cx, cy + AIRCRAFT_R + 10, text=ac.ident,
                                       font=FONT_TINY, fill="#000000", anchor="n", tags="aircraft"))
 
         for item_id in bind_ids:
-            c.tag_bind(item_id, "<Button-1>", lambda e, cs=ac.callsign: self._select(cs))
-            self._item_to_cs[item_id] = ac.callsign
+            c.tag_bind(item_id, "<Button-1>", lambda e, cs=ac.ident: self._select(cs))
+            self._item_to_cs[item_id] = ac.ident
 
-    def _select(self, callsign: str):
-        self._selected = None if self._selected == callsign else callsign
+    def _select(self, ident: str):
+        self._selected = None if self._selected == ident else ident
         ac = self.engine.aircraft.get(self._selected) if self._selected and self.engine else None
         if self.on_select:
             self.on_select(ac)
