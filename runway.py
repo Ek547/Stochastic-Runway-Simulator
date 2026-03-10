@@ -40,6 +40,7 @@ class Runway:
             self.allocatedFlight = f
             self.vacant_time = t + timedelta(seconds = random.uniform(45,90))
             f.location = AircraftLocation.LANDING
+            f.assigned_runway = self.number
             return True
         return False
     
@@ -53,6 +54,7 @@ class Runway:
                 self.allocatedFlight.location = AircraftLocation.LANDED
             else:
                 self.allocatedFlight.location = AircraftLocation.DEPARTED
+            self.allocatedFlight.assigned_runway =None
             self.allocatedFlight = None #flight object
             self.vacant_time = None #time that the runway will become vacant: uniform between 45-90 seconds
             return True

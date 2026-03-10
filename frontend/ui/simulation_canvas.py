@@ -4,6 +4,7 @@ import os
 import tkinter as tk
 from PIL import Image, ImageTk
 from frontend.ui.theme import *
+from flight import Flight
 from enums import RunwayStatus, EmergencyStatus, AircraftLocation
 
 
@@ -248,7 +249,7 @@ class SimulationCanvas(tk.Frame):
             if cs not in {a.ident for a in acs}:
                 del self._hold_angles[cs]
 
-    def _draw_ac(self, ac: Aircraft, cx: float, cy: float, heading: float = 0):
+    def _draw_ac(self, ac: Flight, cx: float, cy: float, heading: float = 0):
         c = self._canvas
         sel = (ac.ident == self._selected)
         bind_ids = [c.create_image(cx, cy, image=_plane_cache.get(c, heading, AIRCRAFT_R), tags="aircraft")]

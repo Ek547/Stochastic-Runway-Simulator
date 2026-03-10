@@ -17,6 +17,9 @@ class Flight:
         self.status = EmergencyStatus.NONE
         self.estimated_Arrival_time = scheduled_time
         self.location = AircraftLocation.NONE
+        self.assigned_runway = None
+
+        
 
 
         
