@@ -160,13 +160,15 @@ class Dashboard(tk.Frame):
         dt   = now - self._last_t
         self._last_t = now
 
-        self._engine.tick(dt)
-
-                              
-        total_s = int(self._engine.sim_time)
+        self._engine.tick()
+        total_s = int((self._engine.current_time).timestamp() - now) // 60
         self._sim.set_time(total_s // 60, total_s % 60)
+        self._sim.animate_frame(dt) #Need to change this i think
+        self._on_stats_changed() #Update statistics
 
-                          
-        self._sim.animate_frame(dt * self._engine.speed_mult)
-
+        #Think this is for old version
+        #self._engine.tick(dt)           
+        #total_s = int(self._engine.sim_time)
+        #self._sim.set_time(total_s // 60, total_s % 60)
+        #self._sim.animate_frame(dt * self._engine.speed_mult)
         self._after_id = self.after(TICK_MS, self._tick)
