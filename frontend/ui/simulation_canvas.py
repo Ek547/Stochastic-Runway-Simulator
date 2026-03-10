@@ -4,8 +4,10 @@ import os
 import tkinter as tk
 from PIL import Image, ImageTk
 from frontend.ui.theme import *
-from enums import RunwayStatus, EmergencyStatus
-from frontend.simulation.models import Aircraft, AircraftState, Runway
+from enums import RunwayStatus, EmergencyStatus, AircraftLocation
+
+
+
 
 AIRCRAFT_R = 14
 QUEUE_COLS = 6
@@ -206,7 +208,7 @@ class SimulationCanvas(tk.Frame):
         hold_rx = (hx2 - hx1) // 2 - AIRCRAFT_R - 4
         hold_ry = (hy2 - hy1 - 18) // 2 - AIRCRAFT_R - 2
 
-        acs = list(self.engine.arrivals + self.engine.departures)
+        acs = list(self.engine.store.arrivals + self.engine.store.departures)
         holding = self.engine.holdingPattern
         n = max(1, len(holding))
 
@@ -224,12 +226,12 @@ class SimulationCanvas(tk.Frame):
         queued = self.engine.takeOffQueue
 
         for ac in acs:
-            if ac.state == AircraftState.LANDING and ac.assigned_runway in L["runways"]:
+            if ac.location == AircraftLocation.LANDING and ac.assigned_runway in L["runways"]:
                 _, ry1, rx2, ry2 = L["runways"][ac.assigned_runway]
                 progress = min(1.0, ac.state_timer / 20.0)
                 self._draw_ac(ac, rx2 - 20 - (rx2 - 60) * (1 - progress),
                               (ry1 + ry2) // 2, heading=180)
-            elif ac.state == AircraftState.TAKING_OFF and ac.assigned_runway in L["runways"]:
+            elif ac.location == AircraftLocation.TAKING_OFF and ac.assigned_runway in L["runways"]:
                 rx1, ry1, rx2, ry2 = L["runways"][ac.assigned_runway]
                 progress = min(1.0, ac.state_timer / 18.0)
                 self._draw_ac(ac, rx1 + 20 + (rx2 - rx1 - 40) * progress,

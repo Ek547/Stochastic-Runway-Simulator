@@ -68,7 +68,7 @@ def main():
     SECONDS_PER_TICK_MS = 200 
     
     # Start the simulation loop
-    run_simulation(my_airport, root, SECONDS_PER_TICK_MS)
+    #run_simulation(my_airport, root, SECONDS_PER_TICK_MS)
     
     root.mainloop()
 
