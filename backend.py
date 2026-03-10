@@ -15,7 +15,11 @@ class upcoming_flights:
         self.next_ready_arrival = 0
         self.next_ready_departure =0
 
-
+    def get(self, ident: str):
+        for i in self.arrivals + self.departures:
+            if i.ident == ident:
+                return i
+            
     def get_next_departure(self):
     #returns next departure if it exist s otherwise returns None
     #Must check_departure_time() and compare time first

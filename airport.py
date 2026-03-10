@@ -98,6 +98,18 @@ class Airport:
         else:
             print("Error: Maximum capacity of 10 runways reached.")
 
+    def spawn_emergency(self):
+        new = self.store.get_next_arrival()
+        new.status = EmergencyStatus.PASSENGER_HEALTH
+        new.location = AircraftLocation.HOLDING
+        self.holdingPattern.append(new)
+        self.stats.planes_in_system +=1
+        self.landing_size += 1
+        self.holdingPattern.sort(key=lambda p: (
+            not p.isEmergency(), 
+            round(p.fuel_litres / 5) * 5,
+            p.scheduled_time
+            ))
     
     def addFlight(self, f):
         print("add flight")
@@ -274,6 +286,8 @@ class Airport:
                 total_score += delay
             if plane.fuel_litres > 0:
                 total_score += (10.0 / plane.fuel_litres) # Fuel Penalty
+            if plane.status != EmergencyStatus.NONE:
+                total_score += 10000
         return total_score
 
     
