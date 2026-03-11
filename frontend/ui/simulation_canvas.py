@@ -268,7 +268,7 @@ class SimulationCanvas(tk.Frame):
 
     def _select(self, ident: str):
         self._selected = None if self._selected == ident else ident
-        ac = self.engine.aircraft.get(self._selected) if self._selected and self.engine else None
+        ac = self.engine.store.get(self._selected) if self._selected and self.engine else None
         if self.on_select:
             self.on_select(ac)
 

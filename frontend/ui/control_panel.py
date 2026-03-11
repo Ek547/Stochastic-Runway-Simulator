@@ -370,14 +370,14 @@ class ControlPanel(tk.Frame):
                 var.set("—")
             self._ac_emergency.set("")
         else:
-            self._ac_callsign.set(ac.callsign)
+            self._ac_callsign.set(ac.ident)
             self._ac_origin.set(ac.origin)
             self._ac_dest.set(ac.destination)
             self._ac_altitude.set(f"{ac.altitude:.0f} m")
             self._ac_speed.set(f"{ac.ground_speed:.0f} kts")
-            self._ac_fuel.set(f"{ac.fuel_remaining:.1f} %")
-            self._ac_state.set(ac.state.value.replace("_", " ").title())
-            self._ac_emergency.set("⚠ EMERGENCY" if ac.is_emergency else "")
+            self._ac_fuel.set(f"{ac.fuel_litres:.1f} min")
+            self._ac_state.set(ac.location.value.replace("_", " ").title())
+            self._ac_emergency.set("⚠ EMERGENCY" if ac.isEmergency() else "")
 
     def update_metrics(self, stats: dict):
         self._m_max_delay.set(f"{max(stats.maxDelayTakeoff, stats.maxDelayLanding):.1f} min")
