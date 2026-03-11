@@ -5,6 +5,7 @@ import tkinter as tk
 from PIL import Image, ImageTk
 from frontend.ui.theme import *
 from flight import Flight
+from runway import Runway
 from enums import RunwayStatus, EmergencyStatus, AircraftLocation
 
 
@@ -34,7 +35,7 @@ class _PlaneImageCache:
         if self._loaded and self._base_size == size:
             return True
         path = os.path.join(
-            os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+            os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),"frontend",
             "assets", "plane.png"
         )
         img = Image.open(path).convert("RGBA")
@@ -177,7 +178,7 @@ class SimulationCanvas(tk.Frame):
                           fill="#000000", anchor="e", tags="static")
             c.create_line(W // 2, ry1, W // 2, ry2, fill=DIVIDER, width=2, tags="static")
 
-            dot = ACCENT_GREEN if rwy.isAvailable() else (ACCENT_ORANGE if rwy.occupied_by else ACCENT_RED)
+            dot = ACCENT_GREEN if rwy.isAvailable() and rwy.status == RunwayStatus.AVAILABLE else (ACCENT_ORANGE if rwy.isAvailable() else ACCENT_RED)
             c.create_oval(rx2 - 30, mid_y - 5, rx2 - 20, mid_y + 5,
                           fill=dot, outline="", tags="static")
 
@@ -229,12 +230,12 @@ class SimulationCanvas(tk.Frame):
         for ac in acs:
             if ac.location == AircraftLocation.LANDING and ac.assigned_runway in L["runways"]:
                 _, ry1, rx2, ry2 = L["runways"][ac.assigned_runway]
-                progress = min(1.0, ac.state_timer / 20.0)
+                progress = min(1.0, ac.state_timer / ac.use_time)
                 self._draw_ac(ac, rx2 - 20 - (rx2 - 60) * (1 - progress),
                               (ry1 + ry2) // 2, heading=180)
             elif ac.location == AircraftLocation.TAKING_OFF and ac.assigned_runway in L["runways"]:
                 rx1, ry1, rx2, ry2 = L["runways"][ac.assigned_runway]
-                progress = min(1.0, ac.state_timer / 18.0)
+                progress = min(1.0, ac.state_timer / ac.use_time)
                 self._draw_ac(ac, rx1 + 20 + (rx2 - rx1 - 40) * progress,
                               (ry1 + ry2) // 2, heading=0)
 
@@ -267,7 +268,7 @@ class SimulationCanvas(tk.Frame):
 
     def _select(self, ident: str):
         self._selected = None if self._selected == ident else ident
-        ac = self.engine.aircraft.get(self._selected) if self._selected and self.engine else None
+        ac = self.engine.store.get(self._selected) if self._selected and self.engine else None
         if self.on_select:
             self.on_select(ac)
 

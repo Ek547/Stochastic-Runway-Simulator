@@ -18,8 +18,8 @@ class Flight:
         self.estimated_Arrival_time = scheduled_time
         self.location = AircraftLocation.NONE
         self.assigned_runway = None
+        self.use_time = 1
 
-        
 
 
         

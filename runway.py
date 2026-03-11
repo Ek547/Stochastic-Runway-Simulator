@@ -38,7 +38,8 @@ class Runway:
     def assignFlight(self, f,t):
         if self.isAvailable():
             self.allocatedFlight = f
-            self.vacant_time = t + timedelta(seconds = random.uniform(45,90))
+            f.use_time = random.uniform(45,90)
+            self.vacant_time = t + timedelta(seconds = f.use_time)
             f.location = AircraftLocation.LANDING
             f.assigned_runway = self.number
             return True

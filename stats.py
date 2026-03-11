@@ -88,6 +88,7 @@ class Stats:
 
     def divert(self):
         self.diverted += 1
+        self.planes_in_system -=1
 
         
 
