@@ -13,13 +13,15 @@ class Flight:
         self.scheduled_time = scheduled_time
         self.flight_type = flight_type # 'Arrival' or 'Departure'
         self.fuel_litres = random.uniform(20, 60)
+        self.altitude = 10000
+        self.ground_speed = flight_type.value%2 *100
         self.actual_time = getRandomTime(scheduled_time)
         self.status = EmergencyStatus.NONE
         self.estimated_Arrival_time = scheduled_time
         self.location = AircraftLocation.NONE
         self.assigned_runway = None
         self.use_time = 1
-
+        self.state_timer = 0
 
 
         

@@ -85,6 +85,8 @@ class Stats:
     
     def cancel(self):
         self.cancelled += 1
+        self.planes_in_system -=1
+
 
     def divert(self):
         self.diverted += 1

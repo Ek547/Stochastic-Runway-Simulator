@@ -178,7 +178,7 @@ class SimulationCanvas(tk.Frame):
                           fill="#000000", anchor="e", tags="static")
             c.create_line(W // 2, ry1, W // 2, ry2, fill=DIVIDER, width=2, tags="static")
 
-            dot = ACCENT_GREEN if rwy.isAvailable() and rwy.status == RunwayStatus.AVAILABLE else (ACCENT_ORANGE if rwy.isAvailable() else ACCENT_RED)
+            dot = ACCENT_GREEN if rwy.isAvailable() and rwy.status == RunwayStatus.AVAILABLE else (ACCENT_ORANGE if rwy.isAvailable() == False else ACCENT_RED)
             c.create_oval(rx2 - 30, mid_y - 5, rx2 - 20, mid_y + 5,
                           fill=dot, outline="", tags="static")
 
@@ -222,22 +222,23 @@ class SimulationCanvas(tk.Frame):
             self._draw_ac(ac,
                           hold_cx + hold_rx * math.cos(angle),
                           hold_cy + hold_ry * math.sin(angle),
-                          heading=90 + math.degrees(angle))
+                          heading=270 + math.degrees(angle))
 
         qx1, qy1, qx2, qy2 = L["queue"]
         queued = self.engine.takeOffQueue
 
         for ac in acs:
             if ac.location == AircraftLocation.LANDING and ac.assigned_runway in L["runways"]:
-                _, ry1, rx2, ry2 = L["runways"][ac.assigned_runway]
-                progress = min(1.0, ac.state_timer / ac.use_time)
-                self._draw_ac(ac, rx2 - 20 - (rx2 - 60) * (1 - progress),
-                              (ry1 + ry2) // 2, heading=180)
+                rx1, ry1, rx2, ry2 = L["runways"][ac.assigned_runway]
+                progress = min(1.0, (ac.state_timer * 95)/ (ac.use_time))
+                #self._draw_ac(ac, rx2 - 20 - (rx2 - 60) * (1 - progress),(ry1 + ry2) // 2, heading=0)
+                self._draw_ac(ac, rx2 - 60 - (rx2 - rx1 - 150) * progress,
+                              (ry1 + ry2) // 2, heading=0)
             elif ac.location == AircraftLocation.TAKING_OFF and ac.assigned_runway in L["runways"]:
                 rx1, ry1, rx2, ry2 = L["runways"][ac.assigned_runway]
-                progress = min(1.0, ac.state_timer / ac.use_time)
-                self._draw_ac(ac, rx1 + 20 + (rx2 - rx1 - 40) * progress,
-                              (ry1 + ry2) // 2, heading=0)
+                progress = min(1.0, ac.state_timer*100 / ac.use_time)
+                self._draw_ac(ac, rx1 + 60 + (rx2 - rx1 -150) * progress,
+                              (ry1 + ry2) // 2, heading=180)
 
         for i, ac in enumerate(queued):
             col, row = i % QUEUE_COLS, i // QUEUE_COLS

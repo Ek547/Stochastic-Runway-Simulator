@@ -155,8 +155,11 @@ class Airport:
         self.stats.takeoffQueueLength(self.take_off_size)
         
         # process holding patterns
+        alt = 1000
         for plane in list(self.holdingPattern): 
             plane.consumeFuel()
+            plane.altitude = alt
+            alt += 1000
             if plane.fuel_litres < 10:
                 self.holdingPattern.remove(plane)
                 plane.divert()
@@ -179,7 +182,7 @@ class Airport:
                     
         # allocation phase
         for runway in self.runways:
-            if runway.isAvailable():
+            if runway.isAvailable() and runway.status == RunwayStatus.AVAILABLE:
                 if runway.mode == RunwayMode.MIXED_MODE:
                     land_score = self.calculateLandingScore()
                     take_off_score = self.calculateTakeOffScore()
@@ -300,9 +303,9 @@ class Airport:
         new_arrival =False
         while self.store.check_arrival_time() != None and self.store.check_arrival_time() <= self.current_time:
             new = self.store.get_next_arrival()
-            self.holdingPattern.append(new)
             new.location = AircraftLocation.HOLDING
-            print("New arrival:", new)
+            self.holdingPattern.append(new)
+            #print("New arrival:", new)
             new_arrival = True
             self.stats.planes_in_system +=1
             self.landing_size += 1
@@ -319,11 +322,11 @@ class Airport:
             new = self.store.get_next_departure()
             new.location = AircraftLocation.TAKEOFF_Q
             self.takeOffQueue.append(new)
-            print("New departure:", new)
+            #print("New departure:", new)
             self.take_off_size += 1
             self.stats.planes_in_system +=1
 
-        print("Departures processing")
+        #print("Departures processing")
 
     
     # Formula: Total Expected Delay + Weighted Inverse of Fuel Left   

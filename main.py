@@ -49,7 +49,6 @@ def run_simulation(my_airport, root, SECONDS_PER_TICK_MS):
             root.after(SECONDS_PER_TICK_MS, run_simulation, my_airport, root, SECONDS_PER_TICK_MS)
 
 def main():
-    my_airport = Airport(15, 15, 2,datetime.datetime.now())
     root = tk.Tk()
     root.title("Airport Traffic Simulator")
     root.geometry("1200x750")

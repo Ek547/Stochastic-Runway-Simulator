@@ -16,10 +16,10 @@ class ControlPanel(tk.Frame):
         self.on_stop    = on_stop
         self.on_restart = on_restart
 
-        self._inbound_var  = tk.IntVar(value=5)
-        self._outbound_var = tk.IntVar(value=5)
+        self._inbound_var  = tk.IntVar(value=15)
+        self._outbound_var = tk.IntVar(value=15)
         self._speed_var    = tk.IntVar(value=1)
-        self._runway_count = tk.IntVar(value=2)
+        self._runway_count = tk.IntVar(value=3)
 
                             
         self._ac_callsign   = tk.StringVar(value="—")
@@ -86,15 +86,15 @@ class ControlPanel(tk.Frame):
 
                                                                               
         row = self._section(f, "FLOW RATE", row)
-        row = self._slider(f, "Inbound / hr",  self._inbound_var,  1, 20, row,
+        row = self._slider(f, "Inbound / hr",  self._inbound_var,  1, 100, row,
                            command=self._on_inbound_change)
-        row = self._slider(f, "Outbound / hr", self._outbound_var, 1, 20, row,
+        row = self._slider(f, "Outbound / hr", self._outbound_var, 1, 100, row,
                            command=self._on_outbound_change)
         row = self._divider(f, row)
 
                                                                               
         row = self._section(f, "RUNWAYS", row)
-        row = self._slider(f, "Active Runways", self._runway_count, 1, 6, row,
+        row = self._slider(f, "Active Runways", self._runway_count, 1, 10, row,
                            command=self._on_runway_count_change)
 
         self._runway_detail_frame = tk.Frame(f, bg=BG_CONTROL)
@@ -119,9 +119,9 @@ class ControlPanel(tk.Frame):
         row = self._info_field(f, "Callsign",    self._ac_callsign,  row)
         row = self._info_field(f, "Origin",      self._ac_origin,    row)
         row = self._info_field(f, "Destination", self._ac_dest,      row)
-        row = self._info_field(f, "Altitude (m)",self._ac_altitude,  row)
+        row = self._info_field(f, "Altitude (ft)",self._ac_altitude,  row)
         row = self._info_field(f, "Speed (kts)", self._ac_speed,     row)
-        row = self._info_field(f, "Fuel (%)",    self._ac_fuel,      row)
+        row = self._info_field(f, "Fuel (mins)",    self._ac_fuel,      row)
         row = self._info_field(f, "Status",      self._ac_state,     row)
 
         self._emg_label = tk.Label(f, textvariable=self._ac_emergency,
@@ -178,7 +178,7 @@ class ControlPanel(tk.Frame):
         fr.grid(row=row, column=0, sticky="ew", padx=PAD_LG, pady=(4, 6))
         fr.columnconfigure((0, 1, 2), weight=1)
         self._speed_btns = []
-        for col, (lbl, val) in enumerate([("1×", 1), ("2×", 2), ("3×", 3)]):
+        for col, (lbl, val) in enumerate([("1×", 1), ("5×", 5), ("10×", 10)]):
             bg = ACCENT_BLUE if val == 1 else BG_RUNWAY
             fg = TEXT_ON_ACCENT if val == 1 else TEXT_SECONDARY
             b = tk.Label(fr, text=lbl, bg=bg, fg=fg, font=FONT_BTN,
@@ -302,7 +302,7 @@ class ControlPanel(tk.Frame):
 
     def _on_outbound_change(self, v=None):
         if self.engine:
-            self.engine.set_inbound_flow_rate(self._outbound_var.get())
+            self.engine.set_outbound_flow_rate(self._outbound_var.get())
 
     def _on_runway_count_change(self, v=None):
         if not self.engine:
@@ -373,7 +373,7 @@ class ControlPanel(tk.Frame):
             self._ac_callsign.set(ac.ident)
             self._ac_origin.set(ac.origin)
             self._ac_dest.set(ac.destination)
-            self._ac_altitude.set(f"{ac.altitude:.0f} m")
+            self._ac_altitude.set(f"{ac.altitude:.0f} ft")
             self._ac_speed.set(f"{ac.ground_speed:.0f} kts")
             self._ac_fuel.set(f"{ac.fuel_litres:.1f} min")
             self._ac_state.set(ac.location.value.replace("_", " ").title())

@@ -58,7 +58,9 @@ class upcoming_flights:
         
         # Example airport codes
         home_airport = "LHR"
-        other_airports = ["JFK", "CDG", "DXB", "FRA", "AMS", "MAD", "YYZ"]
+        other_airports = ["JFK", "CDG", "AMS", "FRA", "MAD", "BCN",
+    "FCO", "DXB", "SIN", "HKG", "NRT", "LAX", "ORD",
+    "ATL", "DFW", "MUC", "ZRH", "CPH", "OSL"]
 
         for hour in range(hours_to_generate):
                 current_hour_start = start_time + timedelta(hours=hour)

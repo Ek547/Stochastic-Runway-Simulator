@@ -19,12 +19,13 @@ class Dashboard(tk.Frame):
 
     def __init__(self, parent, **kwargs):
         super().__init__(parent, bg=BG_ROOT, **kwargs)
-        self._engine   = Airport(20,20,3,datetime.now())
+        self._engine   = Airport(15,15,3,datetime.now())
         self._running  = False
         self._last_t   = time.time()
         self._after_id = None
         self._build()
         self._wire_engine()
+        self.selected = None
 
                                                                                  
 
@@ -109,7 +110,7 @@ class Dashboard(tk.Frame):
         stats = self._engine.stats
         self._stats.update_stats(stats)
         self._ctrl.update_metrics(stats)
-
+        self._ctrl.update_aircraft_info(self.selected)
     def _on_aircraft_added(self, ac):
         pass                                                         
 
@@ -124,6 +125,7 @@ class Dashboard(tk.Frame):
         self._ctrl.sync_runway_dropdowns()
 
     def _on_aircraft_select(self, ac):
+        self.selected = ac
         self._ctrl.update_aircraft_info(ac)
 
                                                                                  
@@ -142,7 +144,7 @@ class Dashboard(tk.Frame):
 
     def _restart(self):
         self._stop()
-        self._engine  = Airport(20,20,3,datetime.now())
+        self._engine  = Airport(self._engine.inboundFlowRate,self._engine.outboundFlowRate,len(self._engine.runways),datetime.now())
         self._wire_engine()
         self._sim.engine   = self._engine
         self._ctrl.engine  = self._engine
@@ -150,7 +152,7 @@ class Dashboard(tk.Frame):
         self._sim.refresh_static()
         self._on_stats_changed()
 
-                                                                                 
+                                                                                
 
     def _tick(self):
         if not self._running:
