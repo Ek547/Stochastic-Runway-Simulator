@@ -34,7 +34,8 @@ class Flight:
             # Calculate the difference between now and when the plane was generated
             delay = current_time - self.actual_time     
             # Convert the datetime difference into total minutes
-            return delay.total_seconds() / 60.0
+            if delay.total_seconds() > 0:
+               return delay.total_seconds() / 60.0
         return 0
 
      def consumeFuel(self):
