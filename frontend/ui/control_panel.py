@@ -358,6 +358,7 @@ class ControlPanel(tk.Frame):
         # with open(path, "w", newline="") as fh:
         #     csv.writer(fh).writerows(rows)
         self.engine.generateReport()
+        self.engine.generateCompareReport()
 
                                                                                  
 

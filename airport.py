@@ -270,6 +270,7 @@ class Airport:
             list1 = ["Inbound Flow Rate", "Outbound Flow Rate", "Number of Runways", "Maximum size of Take-off queue", "Average departure wait time", "Maximum delay for departures","Average delay for departures", "Maximum Size of Holding Pattern","Average hold time", "Maximum delay for arrivals","Average delay for arrivals", "Number of landing runways","Number of take-off runways","Number of mixed-mode runways", "Maximum number of cancelled planes","Maximum number of diverted planes"]
             w.writerow(list1)
             f.close()
+            print(f"The new csv report has been saved to {os.getcwd()}")
         self.addCompareReport() 
     
     def addCompareReport(self):
