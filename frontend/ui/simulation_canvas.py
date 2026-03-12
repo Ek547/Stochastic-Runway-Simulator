@@ -12,7 +12,7 @@ from enums import RunwayStatus, EmergencyStatus, AircraftLocation
 
 
 AIRCRAFT_R = 14
-QUEUE_COLS = 6
+QUEUE_COLS = 24
 RUNWAY_H   = 52
 RUNWAY_PAD = 8
 
@@ -123,9 +123,17 @@ class SimulationCanvas(tk.Frame):
             y += 18 + RUNWAY_H + RUNWAY_PAD
 
         qy1 = y + 18
+
+        num_queued = len(self.engine.takeOffQueue) if self.engine else 0
+        rows = max(1, (num_queued + QUEUE_COLS - 1) // QUEUE_COLS)
+        queue_h = 30 + (rows * 40)
+        
+        box_y2 = qy1 + queue_h
+        scroll_y2 = max(box_y2, H - 6)
+
         qy2 = max(qy1 + 70, H - 6)
         try:
-            c.configure(scrollregion=(0, 0, W, qy2 + 6))
+            c.configure(scrollregion=(0, 0, W, scroll_y2 + 6))
         except Exception:
             pass
 
@@ -133,7 +141,7 @@ class SimulationCanvas(tk.Frame):
             "W": W, "H": H,
             "hold": (hx1, hy1, hx2, hy2),
             "runways": rwy_zones,
-            "queue": (0, qy1, W - 4, qy2),
+            "queue": (0, qy1, W - 4, box_y2),
             "rwy_label_y": rwy_label_y,
         }
 
@@ -145,6 +153,7 @@ class SimulationCanvas(tk.Frame):
         L = self._layout()
         if not L:
             return
+        self._last_qy2 = L["queue"][3]
 
         W = L["W"]
         runways = self.engine.runways if self.engine else []
@@ -202,6 +211,9 @@ class SimulationCanvas(tk.Frame):
         L = self._layout()
         if not L:
             return
+        
+        if getattr(self, '_last_qy2', 0) != L["queue"][3]:
+            self._redraw_static()
 
         W = L["W"]
         hx1, hy1, hx2, hy2 = L["hold"]
@@ -260,8 +272,10 @@ class SimulationCanvas(tk.Frame):
             r = AIRCRAFT_R + 2
             bind_ids.append(c.create_oval(cx - r, cy - r, cx + r, cy + r,
                                           outline=ACCENT_BLUE, width=2, tags="aircraft"))
-        bind_ids.append(c.create_text(cx, cy + AIRCRAFT_R + 10, text=ac.ident,
-                                      font=FONT_TINY, fill="#000000", anchor="n", tags="aircraft"))
+        
+        col = "#000000" if ac.status == EmergencyStatus.NONE else"#FF0000"
+        bind_ids.append(c.create_text(cx, cy + AIRCRAFT_R, text=ac.ident,
+                                      font=FONT_TINY, fill=col, anchor="n", tags="aircraft"))
 
         for item_id in bind_ids:
             c.tag_bind(item_id, "<Button-1>", lambda e, cs=ac.ident: self._select(cs))
