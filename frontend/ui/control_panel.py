@@ -138,7 +138,7 @@ class ControlPanel(tk.Frame):
         row = self._info_field(f, "Total Landed",self._m_landed,     row)
         row = self._info_field(f, "Total Departed", self._m_departed, row)
 
-        dl_btn = tk.Label(f, text="↓ Download Metrics CSV", bg=ACCENT_BLUE,
+        dl_btn = tk.Label(f, text="↓ Download Report", bg=ACCENT_BLUE,
                           fg=TEXT_ON_ACCENT, font=FONT_BTN, pady=8,
                           cursor="hand2", relief="flat")
         dl_btn.grid(row=row, column=0, sticky="ew", padx=PAD_LG, pady=8)

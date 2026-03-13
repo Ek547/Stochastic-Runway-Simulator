@@ -61,6 +61,7 @@ class upcoming_flights:
         other_airports = ["JFK", "CDG", "AMS", "FRA", "MAD", "BCN",
     "FCO", "DXB", "SIN", "HKG", "NRT", "LAX", "ORD",
     "ATL", "DFW", "MUC", "ZRH", "CPH", "OSL"]
+        airlines = ["AA", "DL", "UA", "BA", "AF", "LH", "EK", "QR", "SQ", "CX","NH", "JL", "QF", "TK", "EY", "AC", "KL", "AZ", "IB", "ET","QA"]
 
         for hour in range(hours_to_generate):
                 current_hour_start = start_time + timedelta(hours=hour)
@@ -73,7 +74,7 @@ class upcoming_flights:
                         sched_time = current_hour_start + timedelta(minutes=minute_offset)
                         
                         # Create random flight details
-                        ident = f"BA{random.randint(100, 999)}"
+                        ident = f"{airlines[random.randint(0,len(airlines)-1)]}{random.randint(100,9999)}"
                         origin = random.choice(other_airports)
                         destination = home_airport
                         
@@ -95,7 +96,7 @@ class upcoming_flights:
                         minute_offset = int(i * outbound_interval)
                         sched_time = current_hour_start + timedelta(minutes=minute_offset)
                         
-                        ident = f"QA{random.randint(100, 999)}"
+                        ident = f"{airlines[random.randint(0,len(airlines)-1)]}{random.randint(100,9999)}"
                         origin = home_airport
                         destination = random.choice(other_airports)
                         
