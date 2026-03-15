@@ -53,8 +53,8 @@ class Flight:
    def divert(self):
       self.location = AircraftLocation.DIVERTED
 
-   #Generate a time from a normal distribution
-   def getRandomTime(time: datetime.datetime):
-      displacement = random.normal(0, 5)
-      timeDiff = datetime.timedelta(minutes=displacement)
-      return time+timeDiff
+#Generate a time from a normal distribution
+def getRandomTime(time: datetime.datetime):
+   displacement = random.normal(0, 5)
+   timeDiff = datetime.timedelta(minutes=displacement)
+   return time+timeDiff
