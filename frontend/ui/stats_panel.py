@@ -16,11 +16,13 @@ class StatsPanel(tk.Frame):
         self._vars: dict[str, tk.StringVar] = {}
         self._build()
 
+    #Creates the stats panel
     def _build(self):
         for col, (label, color) in enumerate(self.STATS):
             self.columnconfigure(col, weight=1)
             self._make_card(col, label, color)
 
+    #Create the panel to display the statistics in
     def _make_card(self, col, label, accent):
         var = tk.StringVar(value="0")
         self._vars[label] = var
@@ -29,11 +31,10 @@ class StatsPanel(tk.Frame):
         inner = tk.Frame(card, bg=BG_CARD, padx=CARD_PAD_X, pady=CARD_PAD_Y)
         inner.pack(fill="both", expand=True)
         tk.Frame(inner, bg=accent, height=3).pack(fill="x", pady=(0, 6))
-        tk.Label(inner, textvariable=var, bg=BG_CARD, fg=TEXT_PRIMARY,
-                 font=FONT_STAT, anchor="w").pack(anchor="w")
-        tk.Label(inner, text=label, bg=BG_CARD, fg=TEXT_SECONDARY,
-                 font=FONT_SMALL, anchor="w").pack(anchor="w")
+        tk.Label(inner, textvariable=var, bg=BG_CARD, fg=TEXT_PRIMARY, font=FONT_STAT, anchor="w").pack(anchor="w")
+        tk.Label(inner, text=label, bg=BG_CARD, fg=TEXT_SECONDARY, font=FONT_SMALL, anchor="w").pack(anchor="w")
 
+    #Update the value of the statistics displayed by the panel
     def update_stats(self, stats: dict):
         mapping = {
             "Aircraft in System": stats.planes_in_system,
