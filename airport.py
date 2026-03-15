@@ -43,9 +43,8 @@ class Airport:
             runways.append(r.Runway(i, 2500, "09", RunwayMode.MIXED_MODE, RunwayStatus.AVAILABLE))
         return runways
     
-    # def change_runway_setting(runway number, mode)
+    # Given the index of a runway, change the mode (take-off, landing, mixed)
     def change_runway_mode(self, runway_index, new_mode):
-
         if 0 <= runway_index < len(self.runways):
             self.runways[runway_index].setMode(new_mode)
             if self.on_runway_changed:
@@ -54,19 +53,22 @@ class Airport:
         else:
             print(f"Error: Runway {runway_index} does not exist.")
 
+    #Delete a runway from the airport
     def remove_runway(self):
         if len(self.runways) > 1:
             rwy = self.runways.pop()
             if self.on_runway_changed:
                 self.on_runway_changed(rwy)
+
+    #Change the status of a runway
     def set_runway_status(self,num,s):
         if num < len(self.runways):
             self.runways[num].setStatus(s)
+    
+    #Set the mode of a runway
     def set_runway_mode(self,num,m):
         if num < len(self.runways):
             self.runways[num].setMode(m)
-
-
 
     #Adjusts the hourly inbound flow of planes.   
     def set_inbound_flow_rate(self, new_rate):
@@ -102,6 +104,7 @@ class Airport:
         else:
             print("Error: Maximum capacity of 10 runways reached.")
 
+    #Generate a new emergency, and add it to the holding pattern
     def spawn_emergency(self):
         new = self.store.get_next_arrival()
         new.status = EmergencyStatus.PASSENGER_HEALTH
@@ -118,6 +121,7 @@ class Airport:
     def addFlight(self, f):
         print("add flight")
     
+    #Tick function, run every minute to simulate airport operations
     def tick(self, dt=None):
         if dt is not None:
             # 1 real second represents 60 simulation seconds at standard speed
@@ -141,7 +145,8 @@ class Airport:
             # Handles fixed steps when dt is not provided
             self.sim_time += 60.0
             self._tick_one_minute()
-            
+
+    #Processes arrivals and departures every minute of simulation time       
     def _tick_one_minute(self):
         self.current_time = self.current_time + datetime.timedelta(minutes=1)
         self.free_runways()
@@ -202,6 +207,7 @@ class Airport:
         if self.on_stats_changed:
             self.on_stats_changed()
     
+    #Land the next plane on a given runway
     def _assign_landing(self, runway):
         priority_flight = self.holdingPattern.pop(0) 
         print(priority_flight)
@@ -211,12 +217,13 @@ class Airport:
             priority_flight.assigned_runway = runway.number
             priority_flight.state_timer = 0.0
             
-            self.stats.landing(priority_flight, self.current_time)
+            self.stats.landing(priority_flight, self.current_time)  #Update airport statistics
             self.landing_size -= 1
             
             if self.on_aircraft_state_changed:
                 self.on_aircraft_state_changed(priority_flight, AircraftLocation.HOLDING)
 
+    #Takeoff the next plane from a given runway
     def _assign_takeoff(self, runway):
         next_departure = self.takeOffQueue.pop(0)
         print(next_departure)
@@ -224,18 +231,18 @@ class Airport:
         if runway.assignFlight(next_departure, self.current_time):
             # The runway class sets the location to LANDING by default. We need to correct it.
             next_departure.location = AircraftLocation.TAKING_OFF 
-            next_departure.state = next_departure.location # Mirrors state for UI
+            next_departure.state = next_departure.location  # Mirrors state for UI
             next_departure.assigned_runway = runway.number
             next_departure.state_timer = 0.0
             
-            self.stats.takeoff(next_departure, self.current_time)
+            self.stats.takeoff(next_departure, self.current_time)  #Update airport statistics
             self.take_off_size -= 1
             
             if self.on_aircraft_state_changed:
                 self.on_aircraft_state_changed(next_departure, AircraftLocation.TAKEOFF_Q)
 
 
-    
+    #Generate a txt file using the current airport statistics
     def generateReport(self):
         f = open(createFile(), "w")
         f.write("Report:\n")
@@ -263,6 +270,7 @@ class Airport:
         f.close()
         print(f"The new report has been saved to {os.getcwd()}")
     
+    #Generate a csv file for the current statistics
     def generateCompareReport(self):
         if not os.path.exists("myReport.csv"):
             f = open("myReport.csv", "w", newline='')
@@ -273,6 +281,7 @@ class Airport:
             print(f"The new csv report has been saved to {os.getcwd()}")
         self.addCompareReport() 
     
+    #Update a previously created csv file with the current statistics
     def addCompareReport(self):
         f = open("myReport.csv", "a", newline='')
         landing, takeoff, mixed = self.getRunwayInfo()
@@ -299,7 +308,7 @@ class Airport:
     #                 p.scheduled_time
     #             ))
 
-
+    #Add new arrivals to the airport
     def processArrivals(self):
         new_arrival =False
         while self.store.check_arrival_time() != None and self.store.check_arrival_time() <= self.current_time:
@@ -315,9 +324,10 @@ class Airport:
                 not p.isEmergency(), 
                 round(p.fuel_litres / 5) * 5,
                 p.scheduled_time
-                 ))
+                 ))            # Resort the holding pattern to include the new arrival
         #print("Arrivals processing")
 
+    #Add new departures to the airport
     def processDepartures(self):
         while self.store.check_departure_time() != None and self.store.check_departure_time() <= self.current_time:
             new = self.store.get_next_departure()
@@ -330,7 +340,7 @@ class Airport:
         #print("Departures processing")
 
     
-    # Formula: Total Expected Delay + Weighted Inverse of Fuel Left   
+    #Calculate the landing score for mixed mode - Formula: Total Expected Delay + Weighted Inverse of Fuel Left   
     def calculateLandingScore(self):
         total_score = 0
         for plane in self.holdingPattern:
@@ -339,12 +349,12 @@ class Airport:
                 total_score += delay
             if plane.fuel_litres > 0:
                 total_score += (10.0 / plane.fuel_litres) # Fuel Penalty
-            if plane.status != EmergencyStatus.NONE:
+            if plane.status != EmergencyStatus.NONE:   #Prioritise landing emergencies
                 total_score += 10000
         return total_score
 
     
-    # Formula: Total Expected Delay of Queue       
+    #Calculate the take-off score for mixed mode - Formula: Total Expected Delay of Queue       
     def calculateTakeOffScore(self):
         total_score = 0
         for plane in self.takeOffQueue:
@@ -363,7 +373,7 @@ class Airport:
     #         self.landing_size -=1
     #         self.assign_runway(plane)
 
-
+    #Calculate statistics for the final report
     def getRunwayInfo(self):
         landing = 0
         takeoff = 0
@@ -377,6 +387,7 @@ class Airport:
                 mixed += 1
         return landing, takeoff, mixed
 
+    #Remove a flight from a runway after it has landed/taken off
     def free_runways(self):
         for i in range(len(self.runways)):
             # Keep a reference to the flight before it is freed
@@ -389,9 +400,7 @@ class Airport:
                 if self.on_aircraft_removed and completed_flight:
                     self.on_aircraft_removed(completed_flight)
 
-
-
-
+#Generate a new report if one already exists
 def createFile():
     i = 1
     str = "report.txt"
