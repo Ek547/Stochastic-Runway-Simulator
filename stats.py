@@ -57,9 +57,11 @@ class Stats:
             self.maxDelayLanding = delay
         self.totalDelayLanding += delay
 
-    def takeoffQueueLength(self, l: int):
-        if l > self.maxTakeOff:
-            self.maxTakeOff = l
+    #Update the statistics for the takeoff queue
+    def take_off_queueLength(self, length: int):
+        self.numTakeoff = length 
+        if length > self.maxTakeOff:
+            self.maxTakeOff = length
 
     def landingQueueLength(self, l: int):
         if l > self.maxLanding:

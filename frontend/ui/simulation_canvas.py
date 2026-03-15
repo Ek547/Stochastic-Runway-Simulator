@@ -118,6 +118,15 @@ class SimulationCanvas(tk.Frame):
             y += 18 + RUNWAY_H + RUNWAY_PAD
 
         qy1 = y + 18
+
+        #Get the number of rows required for the takeoff queue
+        num_queued = len(self.engine.take_off_queue) if self.engine else 0
+        rows = max(1, (num_queued + QUEUE_COLS - 1) // QUEUE_COLS)
+        queue_h = 30 + (rows * 40)
+        
+        box_y2 = qy1 + queue_h
+        scroll_y2 = max(box_y2, H - 6)
+
         qy2 = max(qy1 + 70, H - 6)
         try:
             c.configure(scrollregion=(0, 0, W, qy2 + 6))
@@ -205,8 +214,8 @@ class SimulationCanvas(tk.Frame):
         hold_rx = (hx2 - hx1) // 2 - AIRCRAFT_R - 4
         hold_ry = (hy2 - hy1 - 18) // 2 - AIRCRAFT_R - 2
 
-        acs = list(self.engine.aircraft.values())
-        holding = [a for a in acs if a.state == AircraftState.HOLDING]
+        acs = list(self.engine.store.arrivals + self.engine.store.departures) #Get all the planes
+        holding = self.engine.holding_pattern  #Get all the planes in the holding pattern
         n = max(1, len(holding))
 
         for i, ac in enumerate(holding):
@@ -220,7 +229,7 @@ class SimulationCanvas(tk.Frame):
                           heading=90 + math.degrees(angle))
 
         qx1, qy1, qx2, qy2 = L["queue"]
-        queued = [a for a in acs if a.state == AircraftState.TAKEOFF_Q]
+        queued = self.engine.take_off_queue  #Get all the planes in the takeoff queue
 
         for ac in acs:
             if ac.state == AircraftState.LANDING and ac.assigned_runway in L["runways"]:

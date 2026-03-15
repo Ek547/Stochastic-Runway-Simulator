@@ -142,7 +142,7 @@ class Dashboard(tk.Frame):
 
     def _restart(self):
         self._stop()
-        self._engine  = SimulationEngine()
+        self._engine  = Airport(self._engine.inbound_flow_rate,self._engine.outbound_flow_rate,len(self._engine.runways),datetime.now())
         self._wire_engine()
         self._sim.engine   = self._engine
         self._ctrl.engine  = self._engine

@@ -11,17 +11,15 @@ import csv
 
 class Airport:
     def __init__(self, inboundRate: int, outboundRate: int, numRunways: int, start_time : datetime.datetime):
-        self.inboundFlowRate = inboundRate
-        self.outboundFlowRate = outboundRate
+        #initalizes the object with most of the variables being set here
+        self.inbound_flow_rate = inboundRate
+        self.outbound_flow_rate = outboundRate
         self.runways = self.createRunways(numRunways)
-        self.holdingPattern = []
-        self.takeOffQueue = []
+        self.holding_pattern = []
+        self.take_off_queue = []
         self.landing_size = 0
         self.take_off_size = 0
         self.stats = stats.Stats()
-        #self.current_time = 0         # Added for the clock
-        #self.master_schedule = []     # Added for arrival generation
-        #self.stats = stats()
         self.store = upcoming_flights(inboundRate,outboundRate,start_time,24)
         self.current_time = start_time
 
@@ -42,15 +40,15 @@ class Airport:
             
     #Adjusts the hourly inbound flow of planes.   
     def set_inbound_flow_rate(self, new_rate):
-        self.inboundFlowRate = new_rate
-        self.store = upcoming_flights(self.inboundFlowRate,self.outboundFlowRate,self.current_time,24)
-        print(f"Inbound flow rate updated to {self.inboundFlowRate} planes per hour.")
+        self.inbound_flow_rate = new_rate
+        self.store = upcoming_flights(self.inbound_flow_rate,self.outbound_flow_rate,self.current_time,24)
+        print(f"Inbound flow rate updated to {self.inbound_flow_rate} planes per hour.")
         
     #Adjusts the hourly outbound flow of planes.
     def set_outbound_flow_rate(self, new_rate):
-        self.outboundFlowRate = new_rate
-        self.store = upcoming_flights(self.inboundFlowRate,self.outboundFlowRate,self.current_time,24)
-        print(f"Outbound flow rate updated to {self.outboundFlowRate} planes per hour.")
+        self.outbound_flow_rate = new_rate
+        self.store = upcoming_flights(self.inbound_flow_rate,self.outbound_flow_rate,self.current_time,24)
+        print(f"Outbound flow rate updated to {self.outbound_flow_rate} planes per hour.")
 
     #Changes the status of a specific runway (e.g., to simulate snow/failure).
     def change_runway_status(self, runway_index, new_status):
@@ -70,81 +68,145 @@ class Airport:
         else:
             print("Error: Maximum capacity of 10 runways reached.")
 
+    #Generate a new emergency, and add it to the holding pattern
+    def spawn_emergency(self):
+        new = self.store.get_next_arrival()
+        new.status = EmergencyStatus.PASSENGER_HEALTH
+        new.location = AircraftLocation.HOLDING
+        self.holding_pattern.append(new)
+        self.stats.planes_in_system +=1
+        self.landing_size += 1
+        self.holding_pattern.sort(key=lambda p: (
+            not p.isEmergency(), 
+            round(p.fuel_litres / 5) * 5,
+            p.scheduled_time
+            ))
     
-    def addFlight(self, f):
-        print("add flight")
-    
-    def tick(self):
+    #Tick function, run every minute to simulate airport operations
+    def tick(self, dt=None):
+        if dt is not None:
+            # 1 real second represents 60 simulation seconds at standard speed
+            sim_seconds = dt * self.speed_mult * 60.0
+            self._time_accumulator += sim_seconds
+            self.sim_time += sim_seconds
+
+            # Advance animation timers on the runways
+            for rwy in self.runways:
+                if rwy.allocatedFlight:
+                    ac = rwy.allocatedFlight
+                    if not hasattr(ac, 'state_timer'):
+                        ac.state_timer = 0.0
+                    ac.state_timer += dt * self.speed_mult
+
+            # Trigger minute updates if enough time has built up
+            while self._time_accumulator >= 60.0:
+                self._time_accumulator -= 60.0
+                self._tick_one_minute()
+        else:
+            # Handles fixed steps when dt is not provided
+            self.sim_time += 60.0
+            self._tick_one_minute()
+
+    #Processes arrivals and departures every minute of simulation time       
+    def _tick_one_minute(self):
         self.current_time = self.current_time + datetime.timedelta(minutes=1)
         self.free_runways()#free all empty runways
         self.processArrivals()
         self.processDepartures()
+        
+        # Populate UI stats values
+        self.stats.numHolding = len(self.holding_pattern)
+        self.stats.numTakeoff = len(self.take_off_queue)
         self.stats.landingQueueLength(self.landing_size)
-        self.stats.takeoffQueueLength(self.take_off_size)
-        #process holding patterns
-        for plane in list(self.holdingPattern): 
+        self.stats.take_off_queueLength(self.take_off_size)
+        
+        # process holding patterns
+        alt = 1000
+        for plane in list(self.holding_pattern): 
             plane.consumeFuel()
             if plane.fuel_litres < 10:
-                self.holdingPattern.remove(plane)
+                self.holding_pattern.remove(plane)
                 plane.divert()
                 self.stats.divert()
                 self.landing_size -= 1
-        #process take-ooff queue
-        for plane in list(self.takeOffQueue):
+                if self.on_aircraft_removed:
+                    self.on_aircraft_removed(plane)
+                    
+        # process take-off queue
+        for plane in list(self.take_off_queue):
             expected_wait = plane.getWaitTime(self.current_time)
             # Cancel if the flight is delayed more than 60 minutes 
             if expected_wait > 60:
-                self.takeOffQueue.remove(plane)
+                self.take_off_queue.remove(plane)
                 plane.cancel()
                 self.stats.cancel()
                 self.take_off_size -= 1
         # allocation phase
         for runway in self.runways:
-            if runway.isAvailable():
-                
-                # if mixed runway mode
+            if runway.isAvailable() and runway.status == RunwayStatus.AVAILABLE:
+                #mixed mode case: calculate scores and assign runway to the higher priority queue
                 if runway.mode == RunwayMode.MIXED_MODE:
                     land_score = self.calculateLandingScore()
                     take_off_score = self.calculateTakeOffScore()
-                    print(land_score,take_off_score)
-                    if land_score > take_off_score and len(self.holdingPattern) > 0:
-                        priority_flight = self.holdingPattern.pop(0) 
-                        print(priority_flight)
-                        runway.assignFlight(priority_flight, self.current_time)
-                        self.stats.landing(priority_flight, self.current_time)
-                        self.landing_size -= 1
-                    elif len(self.takeOffQueue) > 0:
-                        next_departure = self.takeOffQueue.pop(0)
-                        print(next_departure)
-                        runway.assignFlight(next_departure, self.current_time)
-                        self.stats.takeoff(next_departure, self.current_time)
-                        self.take_off_size -= 1
-                        
-                # landing only runway mode
+                    if land_score > take_off_score and len(self.holding_pattern) > 0:
+                        self._assign_landing(runway)
+                    elif len(self.take_off_queue) > 0:
+                        self._assign_takeoff(runway)
+                
+                #landing and take off only cases are just assigned if there are planes in the respective queues
                 elif runway.mode == RunwayMode.LANDING_ONLY:
-                    if len(self.holdingPattern) > 0: 
-                        priority_flight = self.holdingPattern.pop(0)
-                        print(priority_flight)
-                        runway.assignFlight(priority_flight, self.current_time)
-                        self.stats.landing(priority_flight, self.current_time)
-                        self.landing_size -= 1
+                    if len(self.holding_pattern) > 0: 
+                        self._assign_landing(runway)
                         
                 # take-off only runway mode
                 elif runway.mode == RunwayMode.TAKE_OFF_ONLY:
-                    if len(self.takeOffQueue) > 0:
-                        next_departure = self.takeOffQueue.pop(0)
-                        print(next_departure)
-                        runway.assignFlight(next_departure, self.current_time)
-                        self.stats.takeoff(next_departure, self.current_time)
-                        self.take_off_size -= 1
-
-
+                    if len(self.take_off_queue) > 0:
+                        self._assign_takeoff(runway)
+                        
+        if self.on_stats_changed:
+            self.on_stats_changed()
     
+    #Land the next plane on a given runway
+    def _assign_landing(self, runway):
+        priority_flight = self.holding_pattern.pop(0) 
+        print(priority_flight)
+        
+        if runway.assignFlight(priority_flight, self.current_time):
+            priority_flight.state = priority_flight.location # Mirrors state for UI
+            priority_flight.assigned_runway = runway.number
+            priority_flight.state_timer = 0.0
+            
+            self.stats.landing(priority_flight, self.current_time)  #Update airport statistics
+            self.landing_size -= 1
+            
+            if self.on_aircraft_state_changed:
+                self.on_aircraft_state_changed(priority_flight, AircraftLocation.HOLDING)
+
+    #Takeoff the next plane from a given runway
+    def _assign_takeoff(self, runway):
+        next_departure = self.take_off_queue.pop(0)
+        print(next_departure)
+        
+        if runway.assignFlight(next_departure, self.current_time):
+            # The runway class sets the location to LANDING by default. We need to correct it.
+            next_departure.location = AircraftLocation.TAKING_OFF 
+            next_departure.state = next_departure.location  # Mirrors state for UI
+            next_departure.assigned_runway = runway.number
+            next_departure.state_timer = 0.0
+            
+            self.stats.takeoff(next_departure, self.current_time)  #Update airport statistics
+            self.take_off_size -= 1
+            
+            if self.on_aircraft_state_changed:
+                self.on_aircraft_state_changed(next_departure, AircraftLocation.TAKEOFF_Q)
+
+
+    #Generate a txt file using the current airport statistics
     def generateReport(self):
         f = open(createFile(), "w")
         f.write("Report:\n")
-        f.write(f"Inbound Flow Rate: {self.inboundFlowRate} \n")
-        f.write(f"Outbound Flow Rate: {self.outboundFlowRate} \n")
+        f.write(f"Inbound Flow Rate: {self.inbound_flow_rate} \n")
+        f.write(f"Outbound Flow Rate: {self.outbound_flow_rate} \n")
         f.write(f"Number of runways: {len(self.runways)} \n")
         f.write("\n")
         f.write(f"Maximum Size of Take-off queue: {self.stats.maxTakeOff}\n")
@@ -180,50 +242,33 @@ class Airport:
         f = open("myReport.csv", "a", newline='')
         landing, takeoff, mixed = self.getRunwayInfo()
         w = csv.writer(f, quoting=csv.QUOTE_ALL)
-        list1 = [self.inboundFlowRate, self.outboundFlowRate, len(self.runways), self.stats.maxTakeOff, self.stats.calcAvgWaitTakeoff(), self.stats.maxDelayTakeoff, self.stats.calcAvgDelayTakeoff(), self.stats.maxLanding, self.stats.calcAvgWaitLanding(), self.stats.maxDelayLanding, self.stats.calcAvgDelayLanding(), landing, takeoff, mixed, self.stats.cancelled, self.stats.diverted]
+        list1 = [self.inbound_flow_rate, self.outbound_flow_rate, len(self.runways), self.stats.maxTakeOff, self.stats.calcAvgWaitTakeoff(), self.stats.maxDelayTakeoff, self.stats.calcAvgDelayTakeoff(), self.stats.maxLanding, self.stats.calcAvgWaitLanding(), self.stats.maxDelayLanding, self.stats.calcAvgDelayLanding(), landing, takeoff, mixed, self.stats.cancelled, self.stats.diverted]
         w.writerow(list1)
         f.close()
 
-    # def processArrivals(self):
-    #         new_arrivals = False
-    #         # Look through the schedule for flights arriving right now
-    #         for flight in self.master_schedule:
-    #             if flight.flight_type == flight.FlightType.ARRIVAL and flight.actual_time == self.current_time:
-    #                 self.holdingPattern.append(flight)
-    #                 self.landing_size += 1
-    #                 new_arrivals = True
-    #                 print(f"[{self.current_time}] Flight {flight.ident} has entered the holding pattern!")
-    
-    #         # Re-sort holding pattern: 1. Emergencies, 2. Fuel Critical, 3. FIFO
-    #         if new_arrivals:
-    #             self.holdingPattern.sort(key=lambda p: (
-    #                 not p.isEmergency(), 
-    #                 p.fuel_litres >= 10, 
-    #                 p.scheduled_time
-    #             ))
-
-
+    #Add new arrivals to the airport
     def processArrivals(self):
         new_arrival =False
         while self.store.check_arrival_time() != None and self.store.check_arrival_time() <= self.current_time:
             new = self.store.get_next_arrival()
-            self.holdingPattern.append(new)
-            print("New arrival:", new)
+            new.location = AircraftLocation.HOLDING
+            self.holding_pattern.append(new)
+            #print("New arrival:", new)
             new_arrival = True
             self.landing_size += 1
         if new_arrival:
-            self.holdingPattern.sort(key=lambda p: (
+            self.holding_pattern.sort(key=lambda p: (
                 not p.isEmergency(), 
                 round(p.fuel_litres / 5) * 5,
                 p.scheduled_time
-                 ))
-        #print("Arrivals processing")
+                 ))            # Resort the holding pattern to include the new arrival
 
     def processDepartures(self):
         while self.store.check_departure_time() != None and self.store.check_departure_time() <= self.current_time:
             new = self.store.get_next_departure()
-            self.takeOffQueue.append(new)
-            print("New departure:", new)
+            new.location = AircraftLocation.TAKEOFF_Q
+            self.take_off_queue.append(new)
+            #print("New departure:", new)
             self.take_off_size += 1
         print("Departures processing")
 
@@ -231,7 +276,7 @@ class Airport:
     # Formula: Total Expected Delay + Weighted Inverse of Fuel Left   
     def calculateLandingScore(self):
         total_score = 0
-        for plane in self.holdingPattern:
+        for plane in self.holding_pattern:
             delay = plane.getWaitTime(self.current_time)
             if delay is not None:
                 total_score += delay
@@ -243,50 +288,13 @@ class Airport:
     # Formula: Total Expected Delay of Queue       
     def calculateTakeOffScore(self):
         total_score = 0
-        for plane in self.takeOffQueue:
+        for plane in self.take_off_queue:
             delay = plane.getWaitTime(self.current_time)
             if delay is not None:
                 total_score += delay
         return total_score
 
-
-    # def add_to_landing(self, flight):
-    #     if self.landing_queue == None:
-    #         landing_queue = holding_object(flight,flight.actual_time)
-    #         self.landing_size =1
-    #         return True
-    #     else:
-    #         temp = landing_queue
-    #         while temp.next != None:
-    #             if temp.flight.status != EmergencyStatus.NONE:
-    #                 temp  = temp.next
-    #             elif temp.flight.estimated_Arrival_time - datetime.timedelta(minutes=temp.flight.fuel_level) < 
-    #                 pass#insert into queue here
-    #                 flight.location= AircraftLocation.HOLDING
-    #                 self.landing_size+=1
-    #                 return False
-
-    #         temp.next = holding_object(flight,flight.actualtime)
-    #         self.landing_size+=1
-    #         return True
-    
-    def land(self):
-        if self.holdingPattern == None:
-            return False
-        else:
-            plane = self.holdingPattern
-            self.holdingPattern = self.holdingPattern.next
-            self.landing_size -=1
-            self.assign_runway(plane)
-
-    def assign_runway_L(self,flight: holding_object):
-        i =0
-        while i < len(self.runways) and (self.runways[i].isAvailable() ==False or self.runways[i].getmode() != RunwayMode.TAKE_OFF_ONLY):
-           i+=1
-        if i<len(self.runways):
-           self.runways[i].assignflight(flight.plane)
-           print(self.runways[i].number)
-
+    #Calculate statistics for the final report
     def getRunwayInfo(self):
         landing = 0
         takeoff = 0
