@@ -3,8 +3,8 @@ import re
 import os
 import tkinter as tk
 from PIL import Image, ImageTk
-from ui.theme import *
-from simulation.models import Aircraft, AircraftState, Runway
+from frontend.ui.theme import *
+from frontend.simulation.models import Aircraft, AircraftState, Runway
 
 AIRCRAFT_R = 14
 QUEUE_COLS = 6

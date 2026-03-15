@@ -1,6 +1,6 @@
                                         
 import tkinter as tk
-from ui.theme import *
+from frontend.ui.theme import *
 
 class StatsPanel(tk.Frame):
     STATS = [

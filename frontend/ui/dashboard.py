@@ -1,11 +1,10 @@
 import time
 import tkinter as tk
 
-from ui.theme import *
-from ui.stats_panel       import StatsPanel
-from ui.simulation_canvas import SimulationCanvas
-from ui.control_panel     import ControlPanel
-from simulation.engine    import SimulationEngine
+from frontend.ui.theme import *
+from frontend.ui.stats_panel       import StatsPanel
+from frontend.ui.simulation_canvas import SimulationCanvas
+from frontend.ui.control_panel     import ControlPanel
 from airport import Airport
 from datetime import datetime
 
