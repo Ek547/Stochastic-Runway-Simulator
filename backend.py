@@ -15,14 +15,14 @@ class upcoming_flights:
         self.next_ready_arrival = 0
         self.next_ready_departure =0
 
+    #Return a specified flight based on its ident
     def get(self, ident: str):
         for i in self.arrivals + self.departures:
             if i.ident == ident:
                 return i
-            
-    def get_next_departure(self):
-    #returns next departure if it exist s otherwise returns None
-    #Must check_departure_time() and compare time first
+
+    #Returns next departure if it exists otherwise returns None
+    def get_next_departure(self):       #Must check_departure_time() and compare time first
         if self.next_ready_departure < len(self.departures):
             temp = self.departures[self.next_ready_departure]
             self.next_ready_departure +=1
@@ -30,15 +30,15 @@ class upcoming_flights:
         else:
             return None
 
+    #Returns the time of the next departure it it exists, otherwise returns None
     def check_departure_time(self):
         if self.next_ready_departure < len(self.departures):
             return self.departures[self.next_ready_departure].actual_time
         else:
             return None
 
-    def get_next_arrival(self):
-    #returns next arrival if it exists otherwise returns None
-    #Must check_departure_time() and compare time first
+    #Returns next arrival if it exists otherwise returns None
+    def get_next_arrival(self):  #Must check_arrival_time() and compare time first
         if self.next_ready_arrival < len(self.arrivals):
             temp = self.arrivals[self.next_ready_arrival]
             self.next_ready_arrival +=1
@@ -46,21 +46,18 @@ class upcoming_flights:
         else:
             return None
 
+    #Returns the time of the next arrival it it exists, otherwise returns None
     def check_arrival_time(self):
         if self.next_ready_arrival < len(self.arrivals):
             return self.arrivals[self.next_ready_arrival].actual_time
         else:
             return None
 
-
+    #Generates the flights for the next run of the simulation
     def generate_flights(self,inbound_rate: int, outbound_rate: int, start_time: datetime, hours_to_generate: int = 1):
-        generated_flights = []
-        
-        # Example airport codes
+        # Example airport and airline codes
         home_airport = "LHR"
-        other_airports = ["JFK", "CDG", "AMS", "FRA", "MAD", "BCN",
-    "FCO", "DXB", "SIN", "HKG", "NRT", "LAX", "ORD",
-    "ATL", "DFW", "MUC", "ZRH", "CPH", "OSL"]
+        other_airports = ["JFK", "CDG", "AMS", "FRA", "MAD", "BCN", "FCO", "DXB", "SIN", "HKG", "NRT", "LAX", "ORD", "ATL", "DFW", "MUC", "ZRH", "CPH", "OSL"]
         airlines = ["AA", "DL", "UA", "BA", "AF", "LH", "EK", "QR", "SQ", "CX","NH", "JL", "QF", "TK", "EY", "AC", "KL", "AZ", "IB", "ET","QA"]
 
         for hour in range(hours_to_generate):
@@ -79,14 +76,14 @@ class upcoming_flights:
                         destination = home_airport
                         
                         new_flight = flight.Flight(ident, origin, destination, sched_time, FlightType.ARRIVAL)
-                        a = random.randint(1, 212)
-                        b = random.randint(1, 2000)
+                        a = random.randint(1, 212) #Generate a health emergency every 1 in 212 flights
+                        b = random.randint(1, 2000)  #Generate a mechanical failure every 1 in 2000 flights
                         if a == 1:
                             new_flight.status = EmergencyStatus.PASSENGER_HEALTH
                         else:
                             if b == 1:
                                 new_flight.status = EmergencyStatus.MECHANICAL_FAILURE
-                        self.arrivals.append(new_flight)
+                        self.arrivals.append(new_flight)  #Add the new flight to the arrivals list
 
                 # Generate the outbound flights (Departures)
                 if outbound_rate > 0:
@@ -95,11 +92,11 @@ class upcoming_flights:
                         # Calculate the exact minute for this flight
                         minute_offset = int(i * outbound_interval)
                         sched_time = current_hour_start + timedelta(minutes=minute_offset)
-                        
+                        #Create random flight details
                         ident = f"{airlines[random.randint(0,len(airlines)-1)]}{random.randint(100,9999)}"
                         origin = home_airport
                         destination = random.choice(other_airports)
                         
                         new_flight = flight.Flight(ident, origin, destination, sched_time, FlightType.DEPARTURE)
-                        self.departures.append(new_flight)
+                        self.departures.append(new_flight)  #Add the new flight to the departures list
 

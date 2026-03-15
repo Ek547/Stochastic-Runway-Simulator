@@ -4,11 +4,10 @@ from enums import RunwayMode, RunwayStatus,AircraftLocation,FlightType
 from datetime import datetime, timedelta
 import random
 
-#Tempate/placeholder
 class Runway:
     def __init__(self, number: int, length: int, bearing: int, mode: RunwayMode, status: RunwayStatus):
         self.number = number 
-        self.length = length #Currently setting all lengths to 2,500m - change this if time
+        self.length = length 
         self.bearing = bearing #String from 01 - 36 (amount in degrees / 10)
         self.mode = mode #[Landing, Take-Off, Mixed Mode],
         self.status = status #[Available, Runway Inspection, Snow Clearance, Equipment Failure].
@@ -21,16 +20,19 @@ class Runway:
             return True
         return False
     
-    #Change the runways mode
+    #Change the runway's mode
     def setMode(self, m: RunwayMode):
         self.mode = m
     
+    #Change the runway's status
     def setStatus(self, s):
         self.status = s
     
+    #Return the mode
     def getMode(self):
         return self.mode
     
+    #Return the status
     def getStatus(self):
         return self.status
     
@@ -38,15 +40,14 @@ class Runway:
     def assignFlight(self, f,t):
         if self.isAvailable():
             self.allocatedFlight = f
-            f.use_time = random.uniform(45,90)
+            f.use_time = random.uniform(45,90)  #Time that the runway has a plane on it for
             self.vacant_time = t + timedelta(seconds = f.use_time)
             f.location = AircraftLocation.LANDING
             f.assigned_runway = self.number
             return True
         return False
-    
-    #merged the 2 free functions
 
+    #Remove the flight from the runway once it has taken off or landed
     def free(self,current_time):
         if self.vacant_time ==None:
             return False

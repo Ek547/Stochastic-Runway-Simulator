@@ -16,6 +16,7 @@ def toggle_pause(event=None):
     paused = not paused
     print(f"\n*** Simulation {'PAUSED' if paused else 'RESUMED'} ***")
 
+#Function to setup and run the simulation
 def run_simulation(my_airport, root, SECONDS_PER_TICK_MS):
     global simulation_running, minutes_passed, paused
     
@@ -48,6 +49,7 @@ def run_simulation(my_airport, root, SECONDS_PER_TICK_MS):
             # pause loop so we get the time-lapse effect
             root.after(SECONDS_PER_TICK_MS, run_simulation, my_airport, root, SECONDS_PER_TICK_MS)
 
+#Main function to setup UI for the simulation
 def main():
     root = tk.Tk()
     root.title("Airport Traffic Simulator")
@@ -61,15 +63,11 @@ def main():
     # Bind the 'p' key to the Tkinter window to trigger the pause toggle
     root.bind('<p>', toggle_pause)
     print("Press 'p' while focused on the window to PAUSE/RESUME the simulation.")
-
-    # The tick() method represents 1 minute of airport time.
-    # To make 5 airport minutes pass in 1 real-life second we set the delay to 0.2 seconds (1 second / 5 ticks = 0.2)
     SECONDS_PER_TICK_MS = 200 
     
     # Start the simulation loop
-    #run_simulation(my_airport, root, SECONDS_PER_TICK_MS)
-    
     root.mainloop()
 
+#Call and run the main function
 if __name__ == "__main__":
     main()
