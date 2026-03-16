@@ -5,7 +5,6 @@ import tkinter as tk
 from PIL import Image, ImageTk
 from frontend.ui.theme import *
 from flight import Flight
-from runway import Runway
 from enums import RunwayStatus, EmergencyStatus, AircraftLocation
 
 

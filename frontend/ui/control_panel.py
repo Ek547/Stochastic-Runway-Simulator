@@ -1,7 +1,5 @@
-import csv
-import os
 import tkinter as tk
-from tkinter import ttk, filedialog
+from tkinter import ttk
 from frontend.ui.theme import *
 from enums import RunwayMode,RunwayStatus
 

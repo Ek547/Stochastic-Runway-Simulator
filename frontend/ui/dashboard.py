@@ -5,7 +5,6 @@ from frontend.ui.theme import *
 from frontend.ui.stats_panel       import StatsPanel
 from frontend.ui.simulation_canvas import SimulationCanvas
 from frontend.ui.control_panel     import ControlPanel
-from frontend.simulation.engine    import SimulationEngine
 from airport import Airport
 from datetime import datetime
 
