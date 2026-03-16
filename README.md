@@ -2,9 +2,7 @@
 
 Group project for cs261, an airport simulator which is able to configure multiple runways
 
-## Features
 
-## Installation
 
 ### Prerequisites
 
@@ -38,9 +36,7 @@ The application will open an interactive dashboard showing:
 - Queue statistics for landing and takeoff
 - Flight information panels
 
-### Keyboard Controls
 
-- Can use p to pause and unpause the simulation
 
 ## Dependencies
 
@@ -50,7 +46,7 @@ The project uses the following Python packages:
 - **pillow** image processing for visualization
 - **tkinter**: for the gui, built into python
 
-## Architecture
+
 
 ### Core Components
 
