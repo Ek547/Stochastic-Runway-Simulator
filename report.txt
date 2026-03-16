@@ -1,0 +1,21 @@
+Report:
+Inbound Flow Rate: 100 
+Outbound Flow Rate: 100 
+Number of runways: 10 
+
+Maximum Size of Take-off queue: 12
+Average wait time to depart: 1.07
+Maximum delay for departures: 18.0
+Average delay for departures: 2.61
+
+Maximum Size of Holding Pattern: 9
+Average hold time: 0.81
+Maximum delay for arrivals: 17.0
+Average delay for arrivals: 2.45
+
+Number of landing runways: 0 
+Number of take-off runways: 0 
+Number of mixed-mode runways: 10 
+
+Maximum number of cancelled planes: 0
+Maximum number of diverted planes: 0
